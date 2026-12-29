@@ -18,13 +18,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {os: windows-latest, python: "3.9"}
-          - {os: windows-latest, python: "3.13"}
-          - {os: ubuntu-24.04, python: "3.9"}
-          - {os: ubuntu-latest, python: "3.11"}
-          - {os: ubuntu-latest, python: "3.14"}
-          - {os: macos-15, python: "3.13"}
+        # macOS only when the workflow is started by hand: its jobs waited for a computer for hours
+        include: >-
+          ${{ fromJSON(github.event_name == 'workflow_dispatch'
+          && '[{"os": "macos-latest", "python": "3.13"}]'
+          || '[{"os": "windows-latest", "python": "3.9"}, {"os": "windows-latest", "python": "3.13"},
+          {"os": "ubuntu-24.04", "python": "3.9"}, {"os": "ubuntu-latest", "python": "3.11"},
+          {"os": "ubuntu-latest", "python": "3.14"}]') }}
     runs-on: ${{ matrix.os }}
     env:
       KICAD_SCHEMAS: build/schemas

@@ -29,7 +29,7 @@ Better
 
 Package
 
-- The archive is built the same, byte for byte, on every computer. Tests run on Windows, Linux and macOS.
+- The archive is built the same, byte for byte, on every computer. Tests run on Windows and Linux.
 - `install_size` in the entry for KiCad's repository counts every file, as KiCad's validator does; it refused the old figure.
 
 ## 0.1.1 (2026-12-29)

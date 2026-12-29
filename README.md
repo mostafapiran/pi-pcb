@@ -218,8 +218,8 @@ build; insulation of mains circuits needs the product's safety standard and a qu
   files, `impedance.py` the field solver.
 - `plugin/` the KiCad action scripts and icons; `packaging/package.json` everything the add-on says
   about itself.
-- `.github/workflows/` runs the tests on Windows, Linux and macOS, and builds and publishes a release
-  when a tag `v<version>` is pushed.
+- `.github/workflows/` runs the tests on Windows and Linux (on macOS when *tests* is started by hand),
+  and builds and publishes a release when a tag `v<version>` is pushed.
 
 ### Publishing in KiCad's repository
 
