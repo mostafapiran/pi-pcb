@@ -9,7 +9,7 @@ from ..board import via_barrel_area
 from ..engine import examples, number, register
 
 SWITCH_NAME = re.compile(r"(?:^|[_.\-/(])(?:V?SW\d?|LX\d?|PH(?:ASE)?\d?|SWITCH|SWN)(?:$|[_.\-)\d])", re.I)
-INPUT_NAME = re.compile(r"^(?:P?VIN\d?|VCC|VDD|IN\d?|VBUS|VSYS|PVDD|AVIN|VBAT|SUP)", re.I)
+INPUT_NAME = re.compile(r"^(?:[AP]?V?(?:IN|SUP)|V?(?:BAT|BATT|BUS|SYS)|P?V(?:CC|DD|S|M)|SUPPLY)(?:_?(?:\d{1,2}|[AB]|IN|SW|PWR|BUCK))?$", re.I)
 
 
 def _capacity(context, width, layer):
@@ -19,11 +19,13 @@ def _capacity(context, width, layer):
 
 def _source_pads(context, graph):
     """Pads where the supply comes onto the net: a regulator's output, else the part in series, else a connector."""
-    driving = [index for index, pad in enumerate(graph.pads) if pad.pin_type.startswith("power_out")]
+    driving = [index for index, pad in enumerate(graph.pads) if pad.pin_type.startswith("power_out") and not pad.pin_type.endswith("+by_name")]
+    if not driving and not any(context.kind(pad) in ("inductor", "transistor") for pad in graph.pads):
+        driving = [index for index, pad in enumerate(graph.pads) if pad.pin_type == "power_out+by_name"]    # else that pin may only watch the net
     if driving:
         return driving
     for kinds in (("inductor",), ("fuse", "ferrite", "transistor", "diode", "relay", "switch"), ("connector", "battery")):
-        found = [index for index, pad in enumerate(graph.pads) if context.kind(pad.reference) in kinds]
+        found = [index for index, pad in enumerate(graph.pads) if context.kind(pad) in kinds]
         if found:
             reference = graph.pads[found[0]].reference
             return [index for index in found if graph.pads[index].reference == reference]
@@ -38,15 +40,15 @@ def _load_pads(context, graph, sources):
     feeding = {graph.pads[index].reference for index in sources}
     loads = []
     for index, pad in enumerate(graph.pads):
-        kind = context.kind(pad.reference)
+        kind = context.kind(pad)
         if pad.reference in feeding or kind in _TAKES_NO_CURRENT:
             continue
-        footprint = context.board.footprint_by_reference[pad.reference]
+        footprint = pad.part
         if kind == "resistor":
             value = classify.ohms(footprint.value)
             if value is None or value > 1.0:                    # a pull-up or divider, not a shunt
                 continue
-        if kind in ("ic", "module") and not pad.pin_type.startswith("power") and any(other.pin_type.startswith("power") for other in footprint.pads):
+        if kind in ("ic", "module") and not pad.pin_type.startswith("power") and classify.supply_pins_known(footprint):
             continue                                            # an enable or sense pin
         loads.append(index)
     return loads
@@ -96,7 +98,7 @@ def _shortage(context, net):
         if found is None:
             return None
         return found[0], _without_short_necks(found[1], {track.uuid: track for track in graph.tracks}), found[2]
-    return context.board.cached(("shortage", net, id(context.profile)), solve)
+    return context.board.cached_for(context.profile, ("shortage", net), solve)
 
 
 def _width_for(context, current, layer):
@@ -133,6 +135,8 @@ def track_current(context, run):
             worst = max(pieces, key=lambda track: small[track.uuid][0] / small[track.uuid][1])
             run.add("narrow", layer=worst.layer, nets=[net], items=[track.uuid for track in pieces], places=[worst.start] + [track.start for track in pieces if track is not worst],
                     value=worst.width, limit=_width_for(context, small[worst.uuid][0], worst.layer), net=net, current=number(current), capacity=number(capacity), rise=number(rise))
+    named = [item for item in unknown if not classify.is_unnamed(item[0])]
+    unknown = named or unknown                      # the stretches behind a ferrite carry no more than the rail they come from
     if unknown:
         unknown.sort(key=lambda item: item[2])
         table = ", ".join(f"{net} {number(track.width)} mm ({number(capacity)} A)" for net, track, capacity in unknown[:10])
@@ -161,7 +165,7 @@ def supply_vias(context, run):
             run.examined()
             place = cluster[0].at
             common = dict(nets=[net], items=[via.uuid for via in cluster], places=[via.at for via in cluster], net=net,
-                          count=len(cluster), x=number(place[0]), y=number(place[1]))
+                          count=len(cluster), **context.position(place))
             if declared is not None:
                 through = sum(small[via.uuid][0] for via in cluster if via.uuid in small)
                 if through:
@@ -178,7 +182,7 @@ def supply_vias(context, run):
                         by_layer[track.layer] = (track.width, track)
             if len(by_layer) < 2:
                 continue                            # the other side is a zone or a tap: nothing to compare with
-            if any(board.fill_of(layer, {net}, f"net:{net}").contains(*cluster[0].at) for layer in cluster[0].layers):
+            if any(board.fill_of(layer, {net}).contains(*cluster[0].at) for layer in cluster[0].layers):
                 continue                            # poured copper joins here as well
             layers = sorted(by_layer, key=lambda layer: -by_layer[layer][0])[:2]
             width, _track = by_layer[layers[1]]     # the narrower of the two widest sides limits what can flow
@@ -210,9 +214,9 @@ def bypass_capacitors(context, net, largest=11e-6):
     """Pads on this net of capacitors that stand between it and ground, up to a value; unread values count."""
     found = []
     for pad in context.board.pads_by_net.get(net, ()):
-        if context.kind(pad.reference) != "capacitor":
+        if context.kind(pad) != "capacitor":
             continue
-        footprint = context.board.footprint_by_reference[pad.reference]
+        footprint = pad.part
         nets = {other.net for other in footprint.pads}
         if len(nets) != 2 or not nets & context.grounds:
             continue
@@ -224,7 +228,7 @@ def bypass_capacitors(context, net, largest=11e-6):
 
 def supply_pins(context, footprint):
     """{net: pads} of a chip's supply inputs: by electrical type, else by the role of the net."""
-    typed = any(pad.pin_type.startswith("power") for pad in footprint.pads)
+    typed = classify.supply_pins_known(footprint)
     pins = {}
     for pad in footprint.pads:
         if pad.net in context.supplies and (pad.pin_type.startswith("power_in") if typed else True):
@@ -396,7 +400,7 @@ def _closest_foreign(context, net, volts, layer):
         if difference <= 30:
             continue
         needed = formulas.spacing(difference, spacing_column(context, layer))
-        fill = board.fill_of(layer, {zone.net}, f"net:{zone.net}")
+        fill = board.fill_of(layer, {zone.net})
         for piece in pieces:
             found = _gap_to_fill(piece, fill, needed)
             if found and (worst is None or found[0] / needed < worst[0] / worst[1]):
@@ -444,12 +448,12 @@ def switching_nodes(context):
             if not net or net in context.grounds:
                 continue
             pads = board.pads_by_net.get(net, ())
-            coils = [other for other in pads if context.kind(other.reference) == "inductor"]
+            coils = [other for other in pads if context.kind(other) == "inductor"]
             if not coils or len(pads) > 14:
                 continue
             named = SWITCH_NAME.search(classify.leaf(net)) or SWITCH_NAME.search(pad.pin_name)
             coil = min(coils, key=lambda other: math.hypot(other.x - pad.x, other.y - pad.y))
-            behind = {other.net for other in board.footprint_by_reference[coil.reference].pads} - {net}
+            behind = {other.net for other in coil.part.pads} - {net}
             described = classify.REGULATOR.search(f"{footprint.value} {footprint.description} {footprint.library_id}")
             if named or (described and behind & context.supplies and net not in context.supplies and not bypass_capacitors(context, net, None)):
                 found.append((pad, coil, net))
@@ -474,12 +478,13 @@ def switching_loop(context, run):
         if pad.reference in seen:
             continue
         seen.add(pad.reference)
-        footprint = context.board.footprint_by_reference[pad.reference]
-        output = {other.net for other in context.board.footprint_by_reference[coil.reference].pads} - {net}
-        inputs = [(net_in, pin) for net_in, pins in supply_pins(context, footprint).items() if net_in not in output for pin in pins]
-        named = [entry for entry in inputs if INPUT_NAME.match(entry[1].pin_name) or not entry[1].pin_name]
+        footprint = pad.part
+        output = {other.net for other in coil.part.pads} - {net}
+        # its input by name; pins such as VDD_SPI feed the logic, and a chip none of whose pins says "input" is left alone
+        inputs = [(net_in, pin) for net_in, pins in supply_pins(context, footprint).items() if net_in not in output for pin in pins
+                  if pin.pin_name in ("", pin.number) or any(INPUT_NAME.match(name.strip()) for name in pin.pin_name.split("/"))]
         best = None
-        for net_in, pin in named or inputs:
+        for net_in, pin in inputs:
             for cap in bypass_capacitors(context, net_in, None):
                 distance = math.hypot(cap.x - pin.x, cap.y - pin.y)
                 if best is None or distance < best[0]:
@@ -491,6 +496,9 @@ def switching_loop(context, run):
 
 
 # ---- heat -------------------------------------------------------------------------------------
+
+_MEMORY = re.compile(r"EEPROM|FRAM|SRAM|(?:SERIAL|NOR|NAND|SPI|QSPI)[_ ]FLASH|FLASH[_ ]MEM|(?:^|[^A-Z0-9])(?:AT|M|CAT|BR|FM|MB85RC)?24[ACFL]{0,2}\d{2}|(?:^|[^A-Z0-9])(?:W|MX|GD|AT|SST|IS|S|EN|P)25[A-Z]{1,2}\d", re.I)
+
 
 def exposed_pad(footprint):
     """The large pad under a chip that carries its heat, or None."""
@@ -524,8 +532,8 @@ def thermal_vias(context, run):
     pitch = knowledge.limit("ti.thermal_vias")["pitch"]
     for footprint in context.parts("ic", "transistor", "module", "diode"):
         pad = exposed_pad(footprint)
-        if pad is None or footprint.dnp:
-            continue
+        if pad is None or footprint.dnp or _MEMORY.search(f"{footprint.value} {footprint.library_id} {footprint.description}"):
+            continue                                    # a memory makes no heat worth a via
         run.examined()
         inside = {(round(x, 3), round(y, 3)) for x, y, net in grid.query(pad.bounds) if net == pad.net and pad.contains(x, y)}
         wanted = max(1, int(pad.width / pitch)) * max(1, int(pad.height / pitch))

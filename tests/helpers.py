@@ -27,19 +27,20 @@ def uid(name):
 class BoardText:
     """Builds a two-layer .kicad_pcb with a rectangular outline. Lengths in mm."""
 
-    def __init__(self, nets, size=(60.0, 40.0), thickness=1.6):
+    def __init__(self, nets, size=(60.0, 40.0), thickness=1.6, stackup=None):
+        """stackup: (insulation in mm, relative permittivity) between the two copper layers; None leaves it out of the file."""
         self.nets = {"": 0}
         for name in nets:
             self.nets[name] = len(self.nets)
-        self.size, self.thickness = size, thickness
+        self.size, self.thickness, self.stackup = size, thickness, stackup
         self.items = []
 
     def _net(self, name):
         return f'(net {self.nets[name]} "{name}")'
 
-    def pad(self, number, x, y, width, height, net, pin_type="passive", name=""):
+    def pad(self, number, x, y, width, height, net, pin_type="passive", name="", pin=""):
         return (f'    (pad "{number}" smd rect (at {x} {y}) (size {width} {height}) (layers "F.Cu" "F.Mask" "F.Paste") '
-                f'{self._net(net)} (pintype "{pin_type}") (uuid "{uid(name or number)}"))')
+                f'{self._net(net) if net else ""} (pinfunction "{pin}") (pintype "{pin_type}") (uuid "{uid(name or number)}"))')
 
     def part(self, reference, library, x, y, pads, value=""):
         self.items.append(f'''  (footprint "{library}" (layer "F.Cu") (uuid "{uid(reference)}") (at {x} {y})
@@ -61,13 +62,26 @@ class BoardText:
     def via(self, x, y, net, size=0.6, drill=0.3, name=""):
         self.items.append(f'  (via (at {x} {y}) (size {size}) (drill {drill}) (layers "F.Cu" "B.Cu") (net {self.nets[net]}) (uuid "{uid(name or f"via-{x}-{y}")}"))')
 
+    def zone(self, net, layer, outline, name=""):
+        """A zone filled to its outline."""
+        points = " ".join(f"(xy {x} {y})" for x, y in outline)
+        self.items.append(f'  (zone {self._net(net)} (net_name "{net}") (layer "{layer}") (uuid "{uid(name or f"zone-{len(self.items)}")}") (connect_pads yes (clearance 0.2)) '
+                          f'(min_thickness 0.2) (fill yes) (polygon (pts {points})) (filled_polygon (layer "{layer}") (pts {points})))')
+
+    def _stackup(self):
+        if not self.stackup:
+            return ""
+        height, epsilon = self.stackup
+        return (f'(stackup (layer "F.Cu" (type "copper") (thickness 0.035)) (layer "dielectric 1" (type "core") (thickness {height}) (material "FR4") (epsilon_r {epsilon})) '
+                f'(layer "B.Cu" (type "copper") (thickness 0.035)))')
+
     def text(self):
         nets = " ".join(f'(net {number} "{name}")' for name, number in self.nets.items())
         return f'''(kicad_pcb (version 20241229) (generator "pi-pcb-test") (generator_version "9.0")
   (general (thickness {self.thickness}) (legacy_teardrops no))
   (paper "A4")
   (layers (0 "F.Cu" signal) (2 "B.Cu" signal) (25 "Edge.Cuts" user) (5 "F.SilkS" user) (1 "F.Mask" user) (3 "B.Mask" user) (13 "F.Paste" user) (15 "B.Paste" user))
-  (setup (pad_to_mask_clearance 0))
+  (setup {self._stackup()} (pad_to_mask_clearance 0))
   {nets}
 {chr(10).join(self.items)}
   (gr_rect (start 0 0) (end {self.size[0]} {self.size[1]}) (stroke (width 0.1) (type default)) (fill no) (layer "Edge.Cuts") (uuid "{uid('outline')}"))

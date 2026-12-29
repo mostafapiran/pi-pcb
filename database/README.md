@@ -25,7 +25,7 @@ It reads `sources/PCB-Design-Rules-main`, `sources/untangler-main`, `sources/sta
 | Untangler | main branch | its features, control commands and default values, and its proposed routing measures (described in this project's words in `curated/untangler.json`) |
 | ECSS-Q-ST-70-12C Rev.1 | 30 April 2025 | 594 numbered entries: requirements, tables, figures |
 | ECSS-Q-ST-30-11C Rev.2 | 23 June 2021 | 219 numbered entries of the derating standard |
-| Pi PCB | this repository | 44 checks, 25 limits with sources, 9 manufacturer profiles |
+| Pi PCB | this repository | 51 checks, 30 limits with sources, 9 manufacturer profiles |
 
 ## Tables
 
@@ -45,7 +45,7 @@ It reads `sources/PCB-Design-Rules-main`, `sources/untangler-main`, `sources/sta
 | `calculator`, `guide_calculator` | 100, 178 | the collection's calculators with their scope, equation and worked example |
 | `example_board`, `example_footprint`, `evaluation_case` | 520, 800, 1900 | public boards and KiCad footprints the collection examined; questions to test an assistant |
 | `tool_feature`, `tool_command`, `tool_default`, `routing_metric` | 12, 31, 10, 15 | Untangler, and whether Pi PCB does the same |
-| `board_check`, `check_rule`, `design_limit`, `check_limit` | 44, 122, 25, 25 | Pi PCB's checks, the rules they relate to and their limits |
+| `board_check`, `check_rule`, `design_limit`, `check_limit` | 51, 122, 30, 30 | Pi PCB's checks, the rules they relate to and their limits |
 | `manufacturer`, `manufacturer_limit` | 9, 163 | manufacturer profiles and their figures |
 | `library_search` | | full-text index over rules, guides, failure cases, standards, clauses, sources, checks and metrics |
 

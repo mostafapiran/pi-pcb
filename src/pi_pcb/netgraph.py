@@ -147,21 +147,26 @@ class NetGraph:
         for layer, areas in pieces.items():
             fills = []
             for key, piece in areas:
-                fill = self.board.cached(("piece", key), lambda piece=piece: _index(piece))
+                area = self.board.cached(("piece", key), lambda piece=piece: _Area(piece))
                 hub = ("zone", key)
                 for pad_index, pad in enumerate(self.pads):
-                    if layer in pad.layers and _touches_pad(fill, pad):
+                    if layer in pad.layers and area.touches_pad(pad):
                         self._link(hub, ("pad", pad_index), 0.0, WIDE, layer)
                 for via_index, via in enumerate(self.vias):
-                    if layer in via.layers and _touches_via(fill, via):
+                    if layer in via.layers and area.touches_via(via):
                         self._link(hub, ("via", via_index), 0.0, WIDE, layer)
                 for point in ends.get(layer, ()):
-                    if fill.contains(*point):
+                    if area.contains(*point):
                         self._link(hub, (layer, *point), 0.0, WIDE, layer)
-                for other_hub, other_fill, other_piece in fills:
-                    if _pieces_touch(fill, piece, other_fill, other_piece):
+                for track in self.tracks:
+                    way = area.meets_track(track) if track.layer == layer else None
+                    if way is not None:             # the pour runs into the side of a track whose ends lie elsewhere
+                        self._link(hub, self._node(layer, *track.start), way, track.width, layer, track.uuid)
+                        self._link(hub, self._node(layer, *track.end), track.length - way, track.width, layer, track.uuid)
+                for other_hub, other in fills:
+                    if area.touches(other):
                         self._link(hub, other_hub, 0.0, WIDE, layer)
-                fills.append((hub, fill, piece))
+                fills.append((hub, area))
 
     # ---- questions ----------------------------------------------------------------------------
 
@@ -385,41 +390,90 @@ def _along(track, x, y):
     return best, (way * track.length / done if done else 0.0)
 
 
-def _pieces_touch(fill, piece, other_fill, other_piece):
-    """Do two filled areas share copper? Judged by the corners of each inside the other."""
-    for points, target in ((piece.points, other_fill), (other_piece.points, fill)):
-        step = max(1, len(points) // 2 // 400) * 2
-        if any(target.contains(points[index], points[index + 1]) for index in range(0, len(points) - 1, step)):
+class _Area:
+    """One piece of poured copper, prepared for the question what it touches."""
+
+    def __init__(self, piece):
+        self.points = piece.points
+        xs, ys = piece.points[0::2], piece.points[1::2]
+        self.bounds = (min(xs), min(ys), max(xs), max(ys))
+        self.fill = geometry.RowFill(0.05)
+        self.fill.add(piece.points)
+        self._edges = None
+
+    def contains(self, x, y):
+        return self.fill.contains(x, y)
+
+    @property
+    def edges(self):
+        if self._edges is None:
+            self._edges = geometry.Grid(1.0)
+            corners = list(zip(self.points[0::2], self.points[1::2]))
+            for a, b in geometry.edges_of(corners):
+                self._edges.add_segment(a, b, (a, b))
+        return self._edges
+
+    def touches_pad(self, pad):
+        if not geometry.bounds_overlap(self.bounds, geometry.grow(pad.bounds, 0.03)):
+            return False
+        if self.contains(pad.x, pad.y):
             return True
-    return False
+        for shape in pad.shapes:                    # a thermal spoke may meet the pad anywhere on its rim
+            for (x0, y0), (x1, y1) in geometry.edges_of(shape):
+                length = math.hypot(x1 - x0, y1 - y0)
+                if length <= 0:
+                    continue
+                count = max(2, math.ceil(length / 0.1))
+                nx, ny = 0.03 * (y1 - y0) / length, -0.03 * (x1 - x0) / length
+                for index in range(count):
+                    share = (index + 0.5) / count
+                    x, y = x0 + (x1 - x0) * share, y0 + (y1 - y0) * share
+                    if self.contains(x, y) or self.contains(x + nx, y + ny) or self.contains(x - nx, y - ny):
+                        return True
+        return False
 
+    def meets_track(self, track):
+        """How far along a track the pour first touches its side; None when it does not, or when an end lies in the pour."""
+        if not geometry.bounds_overlap(self.bounds, track.bounds) or self.contains(*track.start) or self.contains(*track.end):
+            return None
+        way, half = 0.0, 0.45 * track.width
+        for a, b in track.segments:
+            length = geometry.distance(a, b)
+            if length > 0:
+                nx, ny = half * (b[1] - a[1]) / length, -half * (b[0] - a[0]) / length
+                count = max(1, math.ceil(length / 0.1))
+                for index in range(count):
+                    share = (index + 0.5) / count
+                    x, y = a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share
+                    if self.contains(x, y) or self.contains(x + nx, y + ny) or self.contains(x - nx, y - ny):
+                        return way + share * length
+            way += length
+        return None
 
-def _index(piece):
-    fill = geometry.RowFill(0.05)
-    fill.add(piece.points)
-    return fill
+    def touches_via(self, via):
+        radius = via.diameter / 2
+        if not geometry.bounds_overlap(self.bounds, (via.x - radius - 0.03, via.y - radius - 0.03, via.x + radius + 0.03, via.y + radius + 0.03)):
+            return False
+        if self.contains(via.x, via.y):
+            return True
+        return any(self.contains(via.x + radius * share * math.cos(angle), via.y + radius * share * math.sin(angle))
+                   for share in (0.95, 1.05) for angle in (index * math.pi / 8 for index in range(16)))
 
-
-def _touches_pad(fill, pad):
-    if fill.contains(pad.x, pad.y):
-        return True
-    for (x0, y0), (x1, y1) in (edge for shape in pad.shapes for edge in geometry.edges_of(shape)):
-        for share in (0.0, 0.5):
-            x, y = x0 + (x1 - x0) * share, y0 + (y1 - y0) * share
-            if fill.contains(x, y) or fill.contains(x * 0.9 + pad.x * 0.1, y * 0.9 + pad.y * 0.1):
+    def touches(self, other):
+        """Do two pieces share copper, or meet edge to edge as neighbouring polygons of one net do?"""
+        if not geometry.bounds_overlap(geometry.grow(self.bounds, _TOUCH), other.bounds):
+            return False
+        for first, second in ((self, other), (other, self)):
+            step = max(1, len(first.points) // 2 // 400) * 2
+            if any(second.contains(first.points[index], first.points[index + 1]) for index in range(0, len(first.points) - 1, step)):
                 return True
-            # thermal spokes start a little outside a small pad's outline samples
-            if fill.contains(x * 1.05 - pad.x * 0.05, y * 1.05 - pad.y * 0.05):
+        smaller, larger = (self, other) if len(self.points) <= len(other.points) else (other, self)
+        corners = list(zip(smaller.points[0::2], smaller.points[1::2]))
+        for a, b in geometry.edges_of(corners):
+            box = geometry.grow((min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])), _TOUCH)
+            if geometry.bounds_overlap(box, larger.bounds) and any(geometry.segment_distance(a, b, c, d)[0] <= _TOUCH for c, d in larger.edges.query(box)):
                 return True
-    return False
-
-
-def _touches_via(fill, via):
-    if fill.contains(via.x, via.y):
-        return True
-    radius = via.diameter / 2
-    return any(fill.contains(via.x + radius * share * math.cos(angle), via.y + radius * share * math.sin(angle))
-               for share in (0.95, 1.05) for angle in (index * math.pi / 8 for index in range(16)))
+        return False
 
 
 def graph_of(board, net, with_zones=True):

@@ -21,13 +21,22 @@ def _read(name):
     return json.loads((DATA / name).read_text(encoding="utf-8"))
 
 
-def checks():
-    """{check id: definition}"""
-    return {item["id"]: item for item in _read("checks.json")["checks"]}
+@lru_cache(maxsize=None)
+def checks(editor="kicad"):
+    """{check id: definition}, in the words of the program the board was drawn in."""
+    return {item["id"]: _worded(item, editor) for item in _read("checks.json")["checks"]}
 
 
-def check_document():
-    return _read("checks.json")
+def _worded(item, editor):
+    other = item.get(editor)
+    if not other:
+        return item
+    return {**item, **other, "messages": {**item["messages"], **other.get("messages", {})}}
+
+
+def check_document(editor="kicad"):
+    document = _read("checks.json")
+    return {**document, "checks": [{key: value for key, value in item.items() if key != "altium"} for item in checks(editor).values()]}
 
 
 def categories():

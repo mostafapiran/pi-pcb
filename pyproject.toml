@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pi-pcb"
 dynamic = ["version"]
-description = "Design review for KiCad boards: fabrication limits, power, signal integrity, EMC, assembly and routing, for people, KiCad and AI agents."
+description = "Design review for KiCad and Altium Designer boards: circuit, fabrication limits, power, signal integrity, EMC, assembly and routing, for people and AI agents."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"
 dependencies = []                       # the review itself needs only the standard library
-keywords = ["kicad", "pcb", "drc", "dfm", "design review", "mcp"]
+keywords = ["kicad", "altium", "pcb", "drc", "dfm", "design review", "impedance", "mcp"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",

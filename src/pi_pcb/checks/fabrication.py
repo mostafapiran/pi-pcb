@@ -117,15 +117,17 @@ def aspect_ratio(context, run):
             run.examined()
             groups.setdefault(round(min(pad.drill), 3), []).append(((pad.x, pad.y), pad.uuid))
     for drill, holes in sorted(groups.items()):
-        ratio = context.board.thickness / drill if drill else math.inf
+        if drill < 0.05:                        # not a drill but a placeholder in the file: FAB-02 reports it
+            continue
+        ratio = context.board.thickness / drill
         if ratio > limit + 0.05:
             run.add("deep", severity="warning" if declared else "info", items=[item for _, item in holes], places=[place for place, _ in holes],
                     value=ratio, limit=limit, unit="", count=len(holes), drill=number(drill), thickness=number(context.board.thickness))
 
 
-def _holes(board):
+def _holes(context):
     """Every drilled hole as (start, end, radius, is a via, label, uuid, net); a round hole starts where it ends."""
-    holes = []
+    holes, board = [], context.board
     for via in board.vias:
         holes.append((via.at, via.at, via.drill / 2, True, f"via {via.net}".strip(), via.uuid, via.net))
     for pad in board.pads:
@@ -136,7 +138,7 @@ def _holes(board):
         dx, dy = across / 2 - radius, along / 2 - radius
         ax, ay = geometry.rotate(-dx, -dy, pad.angle)
         bx, by = geometry.rotate(dx, dy, pad.angle)
-        holes.append(((pad.x + ax, pad.y + ay), (pad.x + bx, pad.y + by), radius, False, pad.identifier, pad.uuid, pad.net))
+        holes.append(((pad.x + ax, pad.y + ay), (pad.x + bx, pad.y + by), radius, False, context.name_of(pad), pad.uuid, pad.net))
     return holes
 
 
@@ -149,7 +151,7 @@ def hole_spacing(context, run):
     reach = max(limit for limit in limits if limit is not None)
     grid = geometry.Grid(2.0)
     close, same = {}, []
-    for hole in _holes(context.board):
+    for hole in _holes(context):
         start, end, radius, is_via, label, uuid, net = hole
         run.examined()
         box = geometry.grow((min(start[0], end[0]), min(start[1], end[1]), max(start[0], end[0]), max(start[1], end[1])), radius)
@@ -226,7 +228,7 @@ def edge_clearance(context, run):
         first = near[0]
         run.add("near", severity=_severity(context, "error"), layer=first[2], objects=[item[1] for item in near if "." in item[1]],
                 nets=sorted({item[5] for item in near if item[5]}), items=[item[3] for item in near], places=[item[4] for item in near],
-                value=max(0.0, first[0]), limit=limit, count=len(near), what=f"{first[1]} {first[2]}".strip())
+                value=max(0.0, first[0]), limit=limit, count=len(near), what=f"{first[1]} {board.layer_title(first[2])}".strip())
     if over:
         run.add("over", severity="info", objects=[pad.identifier for pad in over], items=[pad.uuid for pad in over],
                 places=[(pad.x, pad.y) for pad in over], count=len(over), examples=examples([pad.identifier for pad in over]))
@@ -286,7 +288,7 @@ def pad_gaps(context):
     def build():
         gaps = []
         for footprint in context.board.footprints:
-            if "allow_soldermask_bridges" in footprint.attributes or context.kind(footprint.reference) in ("jumper", "graphic"):
+            if "allow_soldermask_bridges" in footprint.attributes or context.kind(footprint) in ("jumper", "graphic"):
                 continue
             grid = geometry.Grid(2.0)
             for pad in footprint.pads:
@@ -323,7 +325,7 @@ def via_in_pad(context, run):
     grid = geometry.Grid(2.0)
     widest = run.option("exposed_pad_mm", 1.5)
     for pad in context.board.pads:
-        if pad.kind == "smd" and context.kind(pad.reference) not in ("testpoint", "jumper", "fiducial", "mounting_hole", "graphic"):
+        if pad.kind == "smd" and context.kind(pad) not in ("testpoint", "jumper", "fiducial", "mounting_hole", "graphic"):
             if min(pad.width, pad.height) < widest and "heatsink" not in pad.fab_property:
                 grid.add(pad.bounds, pad)
     found = []
@@ -379,7 +381,7 @@ def copper_balance(context, run):
         run.examined()
         shares = copper_share(board, first), copper_share(board, second)
         if abs(shares[0] - shares[1]) > limit:
-            run.add("uneven", layer=first, value=abs(shares[0] - shares[1]) * 100, limit=limit * 100, unit="%", first=first, second=second,
+            run.add("uneven", layer=first, value=abs(shares[0] - shares[1]) * 100, limit=limit * 100, unit="%", first=board.layer_title(first), second=board.layer_title(second),
                     first_percent=round(shares[0] * 100), second_percent=round(shares[1] * 100))
 
 

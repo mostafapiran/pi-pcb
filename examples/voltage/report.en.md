@@ -1,6 +1,6 @@
 # Board review: demo
 
-**Fix before ordering** · Safety: 0 · Error: 2 · Warning: 6 · Hint: 2 · open: 2
+**Fix before ordering** · Safety: 0 · Error: 2 · Warning: 6 · Hint: 2 · open: 3
 
 Size: 60.0 × 40.0 mm, 2 copper layers. Judged against: JLCPCB, 1-2 layers.
 
@@ -95,6 +95,12 @@ Size: 60.0 × 40.0 mm, 2 copper layers. Judged against: JLCPCB, 1-2 layers.
 - CFG-01 Board setup is looser than the manufacturer's limits: passed (1)
 - CFG-02 Copper zones are not filled: not applicable (Nothing on this board falls under this check.)
 - CFG-03 Board outline is missing or open: passed (1)
+- CIR-01 USB-C port without its CC resistors: not applicable (Nothing on this board falls under this check.)
+- CIR-02 I2C bus without proper pull-ups: not applicable (Nothing on this board falls under this check.)
+- CIR-03 Crystal without matching load capacitors: not applicable (Nothing on this board falls under this check.)
+- CIR-04 LED without a series resistor: not applicable (Nothing on this board falls under this check.)
+- CIR-05 Supply pin of a chip not connected: not applicable (Nothing on this board falls under this check.)
+- CIR-06 Bus without a termination resistor: not applicable (Nothing on this board falls under this check.)
 - FAB-01 Track narrower than the manufacturer makes: passed (18)
 - FAB-02 Via smaller than the manufacturer makes: not applicable (Nothing on this board falls under this check.)
 - FAB-03 Annular ring too narrow: not applicable (Nothing on this board falls under this check.)
@@ -116,6 +122,7 @@ Size: 60.0 × 40.0 mm, 2 copper layers. Judged against: JLCPCB, 1-2 layers.
 - SIG-04 No ground via where a fast signal changes layer: not applicable (Not judged: the board has no poured plane to refer to (see EMC-02).)
 - SIG-05 Crystal placement: not applicable (Nothing on this board falls under this check.)
 - SIG-06 Fast signal runs close beside another: passed (2)
+- SIG-07 Impedance of a line misses its target: open (Not judged: the board file does not give the thickness of its layers.)
 - EMC-03 Radio module's antenna is not free: not applicable (Nothing on this board falls under this check.)
 - EMC-04 Ground layers tied by few vias: not applicable (Nothing on this board falls under this check.)
 - ASM-01 Through-hole pads joined solidly to a plane: not applicable (Nothing on this board falls under this check.)

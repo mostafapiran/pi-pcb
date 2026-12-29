@@ -78,7 +78,7 @@ def buses(board, table):
         if info.role != "signal" or info.pair:
             continue
         match = re.match(r"^(.*?[A-Za-z_\]\[.])(\d{1,2})(\D{0,3})$", net)
-        if match and not net.startswith("Net-(") and not net.startswith("unconnected-"):
+        if match and not classify.is_unnamed(net):
             groups.setdefault((match.group(1), match.group(3)), []).append((int(match.group(2)), net))
     result = []
     for (head, tail), members in groups.items():

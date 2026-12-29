@@ -79,6 +79,7 @@ class Reports(unittest.TestCase):
         self.assertIn("\u2066", text)
         self.assertEqual(report.isolate("بین (H1، via +5V) است"), "بین \u2066(H1، via +5V)\u2069 است")
         self.assertEqual(report.isolate("در Board Setup."), "در \u2066Board Setup\u2069.")
+        self.assertEqual(report.isolate("نزدیک‌ترین <0.001 میلی‌متر"), "نزدیک‌ترین \u2066<0.001\u2069 میلی‌متر")
 
 
 def call(method, params=None, identifier=1):
@@ -143,7 +144,8 @@ class PageServer(unittest.TestCase):
                         with urllib.request.urlopen(request, timeout=60) as answer:
                             return answer.status, json.loads(answer.read())
                     except urllib.error.HTTPError as error:
-                        return error.code, json.loads(error.read())
+                        with error:
+                            return error.code, json.loads(error.read())
 
                 with urllib.request.urlopen(f"{server.base}/{server.token}", timeout=60) as answer:
                     self.assertEqual(answer.status, 200)
@@ -159,6 +161,18 @@ class PageServer(unittest.TestCase):
             finally:
                 server.httpd.shutdown()
                 server.httpd.server_close()
+
+
+    def test_serve_takes_the_same_options_as_review(self):
+        from unittest import mock
+        from pi_pcb import cli
+        served = []
+        with Folder() as folder, mock.patch.object(ReviewServer, "serve", lambda server, open_browser=True: served.append((server, open_browser)) or 0):
+            path = supply_board().write(folder)
+            self.assertEqual(cli.main(["serve", str(path), "--lang", "fa", "--fab", "oshpark-2layer", "--no-browser"]), 0)
+        server, opened = served[0]
+        server.httpd.server_close()
+        self.assertEqual((server.review.profile.language, server.review.profile.fab, opened), ("fa", "oshpark-2layer", False))
 
 
 class Knowledge(unittest.TestCase):
@@ -239,6 +253,30 @@ class Package(unittest.TestCase):
             first = self.build.write_archive(self.files, folder / "a.zip")
             second = self.build.write_archive(self.build.archive_files(self.settings, self.build.version()), folder / "b.zip")
         self.assertEqual(first, second)
+        import io
+        import zipfile
+        with zipfile.ZipFile(io.BytesIO(first)) as archive:
+            for entry in archive.infolist():                                   # nothing in it depends on the computer
+                self.assertEqual((entry.compress_type, entry.create_system, entry.date_time), (zipfile.ZIP_STORED, 3, (2026, 1, 1, 0, 0, 0)))
+                if entry.filename.endswith(self.build.TEXT):
+                    self.assertNotIn(b"\r\n", archive.read(entry), entry.filename)
+
+    def test_figures_of_the_entry_for_kicads_repository(self):
+        """KiCad's validator downloads the archive and compares: the SHA-256, its size, and the sizes of all files in it."""
+        import contextlib
+        import hashlib
+        import io
+        import zipfile
+        with Folder() as folder, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(self.build.main(["--output", str(folder)]), 0)
+            archive = next(folder.glob("*.zip"))
+            entry = json.loads(next(folder.glob("*-metadata.json")).read_text(encoding="utf-8"))["versions"][0]
+            self.assertEqual(entry["download_sha256"], hashlib.sha256(archive.read_bytes()).hexdigest())
+            self.assertEqual(entry["download_size"], archive.stat().st_size)
+            with zipfile.ZipFile(archive) as opened:
+                self.assertEqual(entry["install_size"], sum(item.file_size for item in opened.infolist()))
+                self.assertNotIn("download_url", json.loads(opened.read("metadata.json"))["versions"][0])
+            self.assertTrue(entry["download_url"].endswith("/" + archive.name))
 
     def test_schema_check_finds_mistakes(self):
         import schema_check
@@ -250,6 +288,16 @@ class Package(unittest.TestCase):
         self.assertIn("'actions' is missing", found)
         self.assertIn("does not match", found)
         self.assertIn("is not one of", found)
+
+    def test_schema_keywords(self):
+        import schema_check
+        schema = {"type": "object", "minProperties": 1, "properties": {"name": {"type": "string", "minLength": 2, "maxLength": 4}, "count": {"type": "integer", "minimum": 1, "maximum": 3},
+                                                                       "list": {"type": "array", "minItems": 1, "maxItems": 2}}}
+        self.assertEqual(schema_check.errors({"name": "abc", "count": 2, "list": [1]}, schema), [])
+        self.assertEqual(len(schema_check.errors({"name": "a", "count": 4, "list": [1, 2, 3]}, schema)), 3)
+        self.assertEqual(len(schema_check.errors({"name": "abcde", "count": 0, "list": []}, schema)), 3)
+        self.assertEqual(len(schema_check.errors({}, schema)), 1)
+        self.assertIn("does not know", schema_check.errors(1, {"oneOf": []})[0])        # a newer schema must not pass by accident
 
     @unittest.skipUnless(LIBRARY.exists(), "the local library is not built")
     def test_guard_against_quoting_the_collections(self):

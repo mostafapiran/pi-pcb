@@ -1,5 +1,9 @@
 """Checks on boards with known faults, and on their corrected versions."""
+import os
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 
 from helpers import Folder, fabrication_board, supply_board, uid, voltage_board
 from pi_pcb import engine, kicad_file, knowledge, rules_export, session
@@ -116,6 +120,27 @@ class WholeReview(unittest.TestCase):
             broken = [item.id for item in result.results if item.note == "failed-to-run"]
             self.assertEqual(broken, [], build.__name__)
             self.assertEqual(len(result.results), len(knowledge.checks()))
+
+    def test_the_same_answer_every_time(self):
+        """Python shuffles its sets of names in every process; neither the findings nor their keys may follow that."""
+        code = """
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from test_checks import review, supply_board, voltage_board, fabrication_board
+from pi_pcb import report
+rails = supply_board()
+rails.track([(3.5, 20), (3.5, 30)], 0.5, "VIN")
+for board in (rails, voltage_board(), fabrication_board()):
+    data = report.review_dict(review(board))
+    print(json.dumps({key: value for key, value in data.items() if key not in ("made_at", "seconds", "board")}))
+"""
+        answers = []
+        for seed in ("1", "2", "3"):
+            result = subprocess.run([sys.executable, "-c", code, str(Path(__file__).resolve().parent)], env={**os.environ, "PYTHONHASHSEED": seed}, capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            answers.append(result.stdout)
+        self.assertEqual(answers[0], answers[1])
+        self.assertEqual(answers[0], answers[2])
 
 
 class KiCadRules(unittest.TestCase):

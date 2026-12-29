@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from .. import metrics, netgraph
-from ..engine import number, register
+from ..engine import examples, number, register
 
 
 @register("RTE-01")
@@ -12,10 +12,10 @@ def open_connections(context, run):
     if not lines:
         return
     figures = metrics.ratsnest(context.board)
-    parts = ", ".join(f"{reference} ({count})" for reference, count in figures["parts_with_most_crossings"][:4]) or "-"
-    run.add("open", severity="warning" if len(lines) <= 0.1 * run.result.examined else "info", nets=sorted({net for net, _, _ in lines}),
+    parts = ", ".join(f"{reference} ({count})" for reference, count in figures["parts_with_most_crossings"][:4])
+    run.add("open" if parts else "few", severity="warning" if len(lines) <= 0.1 * run.result.examined else "info", nets=sorted({net for net, _, _ in lines}),
             items=[pad.uuid for _, a, b in lines for pad in (a, b)], places=[((a.x + b.x) / 2, (a.y + b.y) / 2) for _, a, b in lines],
-            count=len(lines), crossings=figures["crossings"], examples=parts)
+            count=len(lines), crossings=figures["crossings"], examples=parts or examples([net for net, _, _ in lines]))
 
 
 def _is_finished(context, net):

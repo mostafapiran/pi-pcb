@@ -1,11 +1,12 @@
 """The pi-pcb command.
 
     pi-pcb review board.kicad_pcb --html report.html --lang fa
+    pi-pcb review project.PrjPcb                                          (an Altium project; a .PcbDoc works as well)
     pi-pcb review board.kicad_pcb --fab jlcpcb-2layer --fail-on error     (exit code 1 when something is found)
     pi-pcb profile board.kicad_pcb                                        (a pi-pcb.json to fill in)
     pi-pcb metrics board.kicad_pcb
-    pi-pcb rules board.kicad_pcb --output kicad-rules/                    (custom rules and constraints for KiCad)
-    pi-pcb import board.PcbDoc converted.kicad_pcb                        (Altium, EAGLE, PADS, ... through KiCad)
+    pi-pcb rules board.kicad_pcb                                          (rules for KiCad, or a .RUL file for Altium)
+    pi-pcb import board.brd converted.kicad_pcb                           (EAGLE, PADS, Altium, ... through KiCad)
     pi-pcb search "return path"                                           (knowledge, English or Persian)
     pi-pcb calc track_width --set current_a=3
     pi-pcb fabs
@@ -42,14 +43,14 @@ def _profile(args, board):
 
 
 def _review(args):
-    board = kicad_file.load_board(args.board)
+    board = session.load_board(args.board, args.variant)
     profile = _profile(args, board)
     only = [name.strip() for name in args.only.split(",")] if args.only else None
     review = engine.run(board, profile, only)
-    written = session.write_outputs(review, args.html, args.json, args.markdown, profile.language)
+    written = session.write_outputs(review, args.html, args.json, args.markdown, profile.language, args.altium)
     if not args.quiet:
         _print(report.to_markdown(review, profile.language))
-        if args.drc:
+        if args.drc and board.editor == "kicad":
             _print("KiCad DRC: " + json.dumps(session.run_drc(args.board), ensure_ascii=False))
     for path in written:
         print(f"wrote {path}", file=sys.stderr)
@@ -58,13 +59,13 @@ def _review(args):
 
 
 def _metrics(args):
-    board = kicad_file.load_board(args.board)
+    board = session.load_board(args.board, args.variant)
     _print(json.dumps(metrics.summary(board, _profile(args, board)), ensure_ascii=False, indent=1))
     return 0
 
 
 def _profile_template(args):
-    board = kicad_file.load_board(args.board)
+    board = session.load_board(args.board, args.variant)
     template = profile_module.template(board, classify.net_table(board, profile_module.Profile()))
     text = json.dumps(template, indent=2, ensure_ascii=False)
     if args.output:
@@ -79,11 +80,19 @@ def _profile_template(args):
 
 
 def _rules(args):
-    board = kicad_file.load_board(args.board)
+    board = session.load_board(args.board, args.variant)
     profile = _profile(args, board)
     fab, _ = profile.fab_for(board)
-    folder = Path(args.output)
+    folder = Path(args.output or f"{board.editor}-rules")
     folder.mkdir(parents=True, exist_ok=True)
+    if board.editor == "altium":
+        for name, (now, value) in rules_export.altium_constraints(board, fab).items():
+            _print(f"Design > Rules: {name} {'not set' if now is None else engine.number(now)} -> {engine.number(value)} mm ({fab['name']})")
+        path = folder / f"{board.name}.RUL"
+        path.write_bytes(rules_export.altium_rules(board, profile).encode("cp1252", errors="replace"))
+        print(f"wrote {path}")
+        _print("In Altium: Design > Rules, right-click in the tree, Import Rules. Then check the priorities: rules of your own classes come before PiPCB_maker_*.")
+        return 0
     rules = rules_export.custom_rules(board, profile)
     constraints = rules_export.board_constraints(board, fab)
     written = []
@@ -144,7 +153,8 @@ def _import(args):
 
 def _serve(args):
     from .server import serve_file
-    return serve_file(args.board, args.profile, open_browser=not args.no_browser)
+    profile = _profile(args, session.load_board(args.board, args.variant))
+    return serve_file(args.board, profile, open_browser=not args.no_browser, variant=args.variant)
 
 
 def _mcp(args):
@@ -160,7 +170,8 @@ def build_parser():
 
     def board_command(name, function, help_text):
         command = commands.add_parser(name, help=help_text)
-        command.add_argument("board", help="a .kicad_pcb file")
+        command.add_argument("board", help="a .kicad_pcb, .PcbDoc or .PrjPcb file")
+        command.add_argument("--variant", help="variant of an Altium project whose parts are placed")
         command.add_argument("--profile", help="profile to use instead of pi-pcb.json beside the board")
         command.add_argument("--fab", help="manufacturer profile, see pi-pcb fabs")
         command.add_argument("--lang", choices=("en", "fa"), help="language of the report")
@@ -171,7 +182,8 @@ def build_parser():
     review.add_argument("--html", help="write the interactive page")
     review.add_argument("--json", help="write the review as JSON for other programs")
     review.add_argument("--markdown", help="write the report as Markdown")
-    review.add_argument("--only", help="check ids or categories, comma separated")
+    review.add_argument("--altium", metavar="FILE", help="write the findings for the script that fills Altium's Messages panel")
+    review.add_argument("--only", help="check ids, groups or categories, comma separated: PWR-01, PWR, power")
     review.add_argument("--fail-on", choices=tuple(_EXIT), default="none", help="exit with 1 when findings of this severity or worse remain")
     review.add_argument("--drc", action="store_true", help="also run KiCad's design rules check")
     review.add_argument("--quiet", action="store_true", help="print no report")
@@ -179,8 +191,8 @@ def build_parser():
     template = board_command("profile", _profile_template, "print a profile to fill in")
     template.add_argument("--output", help="write it to a file, usually pi-pcb.json beside the board")
     template.add_argument("--force", action="store_true")
-    rules = board_command("rules", _rules, "write KiCad custom rules and constraints")
-    rules.add_argument("--output", default="kicad-rules", help="folder for the files")
+    rules = board_command("rules", _rules, "write the limits as design rules for KiCad or Altium")
+    rules.add_argument("--output", help="folder for the files (default kicad-rules or altium-rules)")
     serve = board_command("serve", _serve, "open the page in the browser")
     serve.add_argument("--no-browser", action="store_true")
     calc = commands.add_parser("calc", help="calculators")

@@ -1,7 +1,7 @@
 """Project settings: does KiCad's own checker protect this board?"""
 from __future__ import annotations
 
-from .. import knowledge
+from .. import classify, knowledge
 from ..engine import examples, number, register
 
 _NAMES = {
@@ -68,7 +68,7 @@ def outline(context, run):
     loose = board.open_edges
     if loose or not board.outlines:
         end = loose[0][0] if loose else board.edges[0][0]
-        run.add("open", count=len(loose), at=end, x=number(end[0]), y=number(end[1]), places=[piece[0] for piece in loose])
+        run.add("open", count=len(loose), at=end, **context.position(end), places=[piece[0] for piece in loose])
 
 
 @register("CFG-04")
@@ -77,7 +77,7 @@ def supply_class(context, run):
     if not board.has_project:
         run.undecided("no-project")
         return
-    routed = [net for net in context.supplies if board.tracks_by_net.get(net)]
+    routed = [net for net in sorted(context.supplies) if board.tracks_by_net.get(net) and not classify.is_unnamed(net)]
     run.examined(len(routed))
     default = [net for net in routed if board.net_class_of.get(net, "Default") == "Default"]
     width = board.net_classes["Default"].track_width

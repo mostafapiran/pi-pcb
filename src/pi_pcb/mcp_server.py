@@ -18,7 +18,7 @@ MODERN = ["2026-07-28"]
 LEGACY = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
 VERSION_KEY = "io.modelcontextprotocol/protocolVersion"
 INSTRUCTIONS = (
-    "Pi PCB reviews KiCad boards (.kicad_pcb) for manufacturability, power, signal integrity, EMC and assembly. "
+    "Pi PCB reviews KiCad boards (.kicad_pcb) and Altium Designer boards and projects (.PcbDoc, .PrjPcb) for manufacturability, power, signal integrity, EMC and assembly. "
     "Start with review_board on a file path. Findings carry a status: 'fail' breaks a limit, 'open' lacks a fact such as a current. "
     "Supply missing currents and voltages through the 'profile' argument (see profile_template) and review again. "
     "Every limit names its source; explain_check shows it. Results are screening results, not certification."
@@ -29,16 +29,16 @@ class ToolError(Exception):
     """Reported to the agent as a tool result with isError, so it can correct its call."""
 
 
-def _board(path):
+def _board(path, variant=None):
     if not path:
-        raise ToolError("Give 'path', the absolute path of a .kicad_pcb file.")
+        raise ToolError("Give 'path', the absolute path of a .kicad_pcb, .PcbDoc or .PrjPcb file.")
     target = Path(path).expanduser()
-    if target.suffix.lower() not in (".kicad_pcb", ".kicad_pro"):
-        raise ToolError(f"{target} is not a KiCad board. Convert other formats first with import_board.")
+    if target.suffix.lower() not in session.BOARD_FILES:
+        raise ToolError(f"{target} is neither a KiCad nor an Altium board. Convert other formats first with import_board.")
     if not target.exists():
         raise ToolError(f"No such file: {target}")
     try:
-        return kicad_file.load_board(target)
+        return session.load_board(target, variant)
     except kicad_file.BoardReadError as error:
         raise ToolError(str(error)) from error
 
@@ -79,7 +79,7 @@ def _compact(review, language, most):
 # ---- tools ------------------------------------------------------------------------------------
 
 def review_board(arguments):
-    board = _board(arguments.get("path"))
+    board = _board(arguments.get("path"), arguments.get("variant"))
     profile = _profile(board, arguments)
     only = arguments.get("only") or None
     try:
@@ -116,22 +116,37 @@ def select_in_kicad(arguments):
 
 
 def board_metrics(arguments):
-    board = _board(arguments.get("path"))
+    board = _board(arguments.get("path"), arguments.get("variant"))
     return metrics.summary(board, _profile(board, arguments))
 
 
 def manufacturer_fit(arguments):
-    board = _board(arguments.get("path"))
+    board = _board(arguments.get("path"), arguments.get("variant"))
     return {"layers": len(board.copper_layers), "manufacturers": engine.manufacturer_fit(board, _profile(board, arguments))}
 
 
 def profile_template(arguments):
-    board = _board(arguments.get("path"))
+    board = _board(arguments.get("path"), arguments.get("variant"))
     return profile_module.template(board, classify.net_table(board, profile_module.Profile()))
 
 
+def altium_rules(arguments):
+    board = _board(arguments.get("path"), arguments.get("variant"))
+    if board.editor != "altium":
+        raise ToolError("This is a KiCad board; use kicad_rules.")
+    profile = _profile(board, arguments)
+    fab, _ = profile.fab_for(board)
+    return {"manufacturer": fab["name"],
+            "looser_than_the_manufacturer": {key: {"now": now, "set_to": value} for key, (now, value) in rules_export.altium_constraints(board, fab).items()},
+            "rul": rules_export.altium_rules(board, profile),
+            "how_to_use": "Save the text as <board>.RUL in the Windows-1252 encoding. In Altium: Design > Rules, right-click in the tree, Import Rules. "
+                          "Rules of the project's own classes must stay before PiPCB_maker_* in priority."}
+
+
 def kicad_rules(arguments):
-    board = _board(arguments.get("path"))
+    board = _board(arguments.get("path"), arguments.get("variant"))
+    if board.editor != "kicad":
+        raise ToolError("This is an Altium board; use altium_rules.")
     profile = _profile(board, arguments)
     fab, _ = profile.fab_for(board)
     return {"manufacturer": fab["name"],
@@ -203,6 +218,8 @@ def list_manufacturers(arguments):
 
 def run_kicad_drc(arguments):
     board = _board(arguments.get("path"))
+    if board.editor != "kicad":
+        raise ToolError("KiCad's design rules check needs a KiCad board; import_board converts an Altium one.")
     try:
         return session.run_drc(board.path)
     except (FileNotFoundError, RuntimeError) as error:
@@ -218,17 +235,18 @@ def import_board(arguments):
         raise ToolError(str(error)) from error
 
 
-_PATH = {"type": "string", "description": "Absolute path of a .kicad_pcb file"}
+_PATH = {"type": "string", "description": "Absolute path of a .kicad_pcb, .PcbDoc or .PrjPcb file"}
+_VARIANT = {"type": "string", "description": "Variant of an Altium project: parts it does not fit are left out"}
 _PROFILE = {"type": "object", "description": "Facts the board file lacks, same keys as pi-pcb.json: fab, temperature_rise_c, "
                                               "nets {name: {current, voltage, critical, mains}}, waivers. Replaces pi-pcb.json beside the board."}
 _FAB = {"type": "string", "description": "Manufacturer key, see list_manufacturers"}
 _LANGUAGE = {"type": "string", "enum": ["en", "fa"]}
-_ONLY = {"type": "array", "items": {"type": "string"}, "description": "Check ids or categories to run; all when absent"}
+_ONLY = {"type": "array", "items": {"type": "string"}, "description": "Check ids (PWR-01), groups (PWR) or categories (power) to run; all when absent"}
 _READ = {"readOnlyHint": True, "openWorldHint": False}
 
 TOOLS = {
-    "review_board": (review_board, "Review a saved KiCad board: fabrication limits, power, signals, EMC, assembly and routing.",
-                     {"path": _PATH, "profile": _PROFILE, "fab": _FAB, "language": _LANGUAGE, "only": _ONLY,
+    "review_board": (review_board, "Review a saved KiCad board or Altium project: fabrication limits, power, signals, EMC, assembly and routing.",
+                     {"path": _PATH, "variant": _VARIANT, "profile": _PROFILE, "fab": _FAB, "language": _LANGUAGE, "only": _ONLY,
                       "max_findings": {"type": "integer", "minimum": 1, "maximum": 500}}, ["path"], _READ),
     "review_open_board": (review_open_board, "Review the board open in KiCad's PCB editor, unsaved changes included. Needs KiCad with its API on.",
                           {"profile": _PROFILE, "fab": _FAB, "language": _LANGUAGE, "only": _ONLY, "add_markers": {"type": "boolean", "description": "add DRC markers in KiCad"},
@@ -240,6 +258,8 @@ TOOLS = {
     "profile_template": (profile_template, "A profile to fill in for a board: its supply nets with the facts still missing.", {"path": _PATH}, ["path"], _READ),
     "kicad_rules": (kicad_rules, "Constraints and custom rules (.kicad_dru text) that make KiCad's own checker enforce the limits.",
                     {"path": _PATH, "profile": _PROFILE, "fab": _FAB}, ["path"], _READ),
+    "altium_rules": (altium_rules, "Design rules for an Altium board as a .RUL file: the manufacturer's minimums, spacing by voltage, pair skew.",
+                     {"path": _PATH, "profile": _PROFILE, "fab": _FAB}, ["path"], _READ),
     "run_kicad_drc": (run_kicad_drc, "Run KiCad's design rules check on a saved board and count the violations.", {"path": _PATH}, ["path"], _READ),
     "import_board": (import_board, "Convert a board of another program (Altium, EAGLE, PADS, CADSTAR, Fabmaster) into a KiCad board.",
                      {"source": {"type": "string"}, "target": {"type": "string", "description": "a new .kicad_pcb path"}}, ["source", "target"],
@@ -252,7 +272,7 @@ TOOLS = {
     "get_rule": (get_rule, "A design rule of the local library (e.g. S04) with its sources, standards and failure cases.", {"id": {"type": "string"}}, ["id"], _READ),
     "get_standard": (get_standard, "Edition, status and replacement of a standard (e.g. IPC-2221), or the text of a numbered clause of a free one (e.g. ECSS-Q-ST-70-12_1200041).",
                      {"id": {"type": "string"}}, ["id"], _READ),
-    "calculate": (calculate, "Run a calculator: track_width, track_current, via_current, spacing, creepage, microstrip_impedance, ...",
+    "calculate": (calculate, "Run a calculator: track_width, track_current, via_current, spacing, creepage, track_impedance, pair_impedance, ...",
                   {"name": {"type": "string"}, "inputs": {"type": "object"}}, ["name"], _READ),
     "list_calculators": (list_calculators, "The calculators with their inputs and units.", {}, [], _READ),
     "list_manufacturers": (list_manufacturers, "Manufacturer profiles and where their numbers come from.", {}, [], _READ),

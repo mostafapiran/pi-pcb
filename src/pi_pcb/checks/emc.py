@@ -25,8 +25,8 @@ def surge_protection(context, run):
             if not net or context.info(net).role != "signal" or SHIELD_PIN.search(pad.pin_name or pad.number):
                 continue
             others = [other for other in board.pads_by_net.get(net, ()) if other.reference != connector.reference]
-            chips = [other for other in others if context.kind(other.reference) in ("ic", "module", "transistor") and not _is_protector(board, other)]
-            protectors = [other for other in others if _is_protector(board, other)]
+            chips = [other for other in others if context.kind(other) in ("ic", "module", "transistor") and not _is_protector(other)]
+            protectors = [other for other in others if _is_protector(other)]
             if not chips:
                 continue                            # it ends in a resistor or a test point; follow-up nets are not traced
             checked += 1
@@ -48,8 +48,8 @@ def surge_protection(context, run):
                     connector=connector.reference, part=protector, net=net, protected=chip, other=number(chip_gap))
 
 
-def _is_protector(board, pad):
-    part = board.footprint_by_reference.get(pad.reference)
+def _is_protector(pad):
+    part = pad.part
     if part is None or len(part.pads) > 16:
         return False
     return classify.ESD_PART.search(f"{part.value} {part.library_id} {part.description} {part.keywords}") is not None
@@ -167,4 +167,4 @@ def stitching(context, run):
             x += step
         y += step
     if worst and worst[0] > limit:
-        run.add("sparse", places=[worst[1]], value=worst[0], limit=limit, layers=", ".join(layers))
+        run.add("sparse", places=[worst[1]], value=worst[0], limit=limit, layers=", ".join(map(board.layer_title, layers)))

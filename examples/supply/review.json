@@ -2,13 +2,14 @@
  "schema": "pi-pcb/review/1",
  "tool": {
   "name": "Pi PCB",
-  "version": "0.1.0"
+  "version": "0.2.0"
  },
- "made_at": "2026-12-29T10:33:03+00:00",
- "seconds": 0.02,
+ "made_at": "2026-01-01T00:00:00+00:00",
+ "seconds": 0.0,
  "board": {
   "name": "demo",
-  "source": "C:\\Users\\nima\\Desktop\\Pi_PCB\\examples\\supply\\demo.kicad_pcb",
+  "source": "demo.kicad_pcb",
+  "editor": "kicad",
   "file_version": "20241229",
   "size_mm": [
    60.0,
@@ -20,9 +21,9 @@
    "F.Cu",
    "B.Cu"
   ],
-  "footprints": 2,
-  "pads": 4,
-  "tracks": 7,
+  "footprints": 3,
+  "pads": 6,
+  "tracks": 10,
   "vias": 3,
   "zones": 0,
   "nets": 3,
@@ -32,14 +33,25 @@
    "rev": "",
    "company": ""
   },
-  "has_project": true
+  "has_project": true,
+  "project": "",
+  "layer_titles": {
+   "F.Cu": "F.Cu",
+   "B.Cu": "B.Cu"
+  },
+  "origin_mm": [
+   0.0,
+   0.0
+  ],
+  "warnings": []
  },
+ "remarks": [],
  "verdict": "hold",
  "counts": {
   "safety": 0,
   "error": 1,
   "warning": 1,
-  "info": 1,
+  "info": 2,
   "open": 0,
   "waived": 0
  },
@@ -87,13 +99,16 @@
   }
  ],
  "profile": {
-  "file": "C:\\Users\\nima\\Desktop\\Pi_PCB\\examples\\supply\\pi-pcb.json",
+  "file": "pi-pcb.json",
   "temperature_rise_c": 10.0,
   "current_model": "ipc-2152",
   "nets": {
    "+5V": {
     "current": 1.6,
     "voltage": 5
+   },
+   "VIN": {
+    "current": 0.8
    }
   },
   "unmatched_nets": []
@@ -145,10 +160,97 @@
     "en": "Supply nets use the Default net class",
     "fa": "نت‌های تغذیه در کلاس Default هستند"
    },
-   "status": "pass",
-   "examined": 1,
+   "status": "fail",
+   "examined": 2,
    "hidden_findings": 0,
    "note": null
+  },
+  {
+   "id": "CIR-01",
+   "category": "circuit",
+   "title": {
+    "en": "USB-C port without its CC resistors",
+    "fa": "پورت USB-C بدون مقاومت‌های CC"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "CIR-02",
+   "category": "circuit",
+   "title": {
+    "en": "I2C bus without proper pull-ups",
+    "fa": "گذرگاه I2C بدون پول‌آپ مناسب"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "CIR-03",
+   "category": "circuit",
+   "title": {
+    "en": "Crystal without matching load capacitors",
+    "fa": "کریستال بدون خازن بار مناسب"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "CIR-04",
+   "category": "circuit",
+   "title": {
+    "en": "LED without a series resistor",
+    "fa": "LED بدون مقاومت سری"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "CIR-05",
+   "category": "circuit",
+   "title": {
+    "en": "Supply pin of a chip not connected",
+    "fa": "پایهٔ تغذیهٔ تراشه وصل نیست"
+   },
+   "status": "pass",
+   "examined": 2,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "CIR-06",
+   "category": "circuit",
+   "title": {
+    "en": "Bus without a termination resistor",
+    "fa": "گذرگاه بدون مقاومت پایانی"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
   },
   {
    "id": "FAB-01",
@@ -158,7 +260,7 @@
     "fa": "ترک باریک‌تر از توان سازنده"
    },
    "status": "pass",
-   "examined": 7,
+   "examined": 10,
    "hidden_findings": 0,
    "note": null
   },
@@ -218,7 +320,7 @@
     "fa": "مس بیش از حد به لبهٔ برد نزدیک است"
    },
    "status": "pass",
-   "examined": 14,
+   "examined": 19,
    "hidden_findings": 0,
    "note": null
   },
@@ -230,7 +332,7 @@
     "fa": "نوشتهٔ چاپی ریزتر از حد خوانا"
    },
    "status": "pass",
-   "examined": 2,
+   "examined": 3,
    "hidden_findings": 0,
    "note": null
   },
@@ -281,7 +383,7 @@
     "fa": "برخورد ترک‌ها با زاویهٔ تند"
    },
    "status": "pass",
-   "examined": 2,
+   "examined": 3,
    "hidden_findings": 0,
    "note": null
   },
@@ -320,7 +422,7 @@
     "fa": "ترک برای جریان عبوری باریک است"
    },
    "status": "fail",
-   "examined": 1,
+   "examined": 2,
    "hidden_findings": 0,
    "note": null
   },
@@ -477,6 +579,21 @@
    "title": {
     "en": "Fast signal runs close beside another",
     "fa": "سیگنال سریع در مجاورت طولانی با سیگنال دیگر"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "SIG-07",
+   "category": "signal",
+   "title": {
+    "en": "Impedance of a line misses its target",
+    "fa": "امپدانس خط با هدف آن نمی‌خواند"
    },
    "status": "na",
    "examined": 0,
@@ -671,7 +788,7 @@
     "fa": "اتصال‌های مسیرکشی‌نشده"
    },
    "status": "pass",
-   "examined": 1,
+   "examined": 3,
    "hidden_findings": 0,
    "note": null
   },
@@ -707,6 +824,34 @@
   }
  ],
  "findings": [
+  {
+   "key": "b2b3ecbde1",
+   "check": "CFG-04",
+   "variant": "default",
+   "severity": "info",
+   "status": "fail",
+   "message": {
+    "en": "Supply nets in the Default class with 0.2 mm tracks: 2 (+5V, VIN).",
+    "fa": "2 نت تغذیه در کلاس Default با ترک 0.2 میلی‌متر است (+5V, VIN)."
+   },
+   "fix": {
+    "en": "Create a power class in Board Setup, Net Classes, and assign the supply nets to it.",
+    "fa": "در Board Setup بخش Net Classes یک کلاس تغذیه بسازید و نت‌های تغذیه را به آن بدهید."
+   },
+   "value": null,
+   "limit": null,
+   "unit": "mm",
+   "at": null,
+   "layer": "",
+   "objects": [],
+   "nets": [
+    "+5V",
+    "VIN"
+   ],
+   "items": [],
+   "places": [],
+   "waived": ""
+  },
   {
    "key": "9ef7129bff",
    "check": "PWR-01",
@@ -751,7 +896,7 @@
    "severity": "warning",
    "status": "fail",
    "message": {
-    "en": "+5V carries 1.6 A through 1 via(s) at (45, 20) that allow 1.52 A; 2 are needed.",
+    "en": "+5V carries 1.6 A, but its vias at (45, 20) allow 1.52 A. Vias there: 1, needed: 2.",
     "fa": "+5V جریان 1.6 آمپر را از 1 ویا در (45, 20) می‌برد که 1.52 آمپر تحمل می‌کند؛ 2 ویا لازم است."
    },
    "fix": {
@@ -818,7 +963,7 @@
    "net": "VIN",
    "voltage": null,
    "voltage_from": "",
-   "current": null
+   "current": 0.8
   }
  ],
  "critical_nets": [],

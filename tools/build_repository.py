@@ -64,17 +64,6 @@ def merged_packages(existing, metadata):
     return {"packages": [package]}
 
 
-def resources_archive(identifier, icon):
-    """resources.zip with the one icon, written the same way every time."""
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-        entry = zipfile.ZipInfo(f"{identifier}/icon.png", build_package.STAMP)
-        entry.compress_type = zipfile.ZIP_DEFLATED
-        entry.external_attr = 0o644 << 16
-        archive.writestr(entry, icon)
-    return buffer.getvalue()
-
-
 def resource_entry(base_url, name, data, previous, now):
     """A file named in repository.json. The SHA-256 in the address makes caches fetch a changed file anew,
     as KiCad's own repository does; the time stays the same while the file does."""
@@ -91,7 +80,7 @@ def build(metadata, icon, output, base_url, maintainer, now=None):
     now = time.time() if now is None else now
     previous = read_json(output / "repository.json") or {}
     packages = build_package.dumped(merged_packages(read_json(output / "packages.json"), metadata))
-    resources = resources_archive(metadata["identifier"], icon)
+    resources = build_package.zip_bytes({f"{metadata['identifier']}/icon.png": icon})
     repository = {"$schema": REPOSITORY_SCHEMA, "name": "Pi PCB repository", "maintainer": maintainer,
                   "packages": resource_entry(base_url, "packages.json", packages, previous.get("packages"), now),
                   "resources": resource_entry(base_url, "resources.zip", resources, previous.get("resources"), now)}

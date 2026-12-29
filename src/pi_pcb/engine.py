@@ -23,7 +23,7 @@ from . import __version__, classify, knowledge
 
 REGISTRY = {}
 SEVERITIES = ("safety", "error", "warning", "info")
-_MODULES = ("configuration", "fabrication", "power", "signal", "emc", "assembly", "routing")
+_MODULES = ("configuration", "circuit", "fabrication", "power", "signal", "emc", "assembly", "routing")
 _FINDINGS_PER_CHECK = 60
 _PLACEHOLDER = re.compile(r"{(\w+)}")
 
@@ -57,6 +57,7 @@ class Finding:
     limit: Optional[float] = None
     unit: str = ""
     waived: str = ""
+    editor: str = "kicad"                               # whose words the texts use
 
     @property
     def key(self):
@@ -66,10 +67,10 @@ class Finding:
         return hashlib.sha1(text.encode("utf-8")).hexdigest()[:10]
 
     def message(self, language="en"):
-        return knowledge.checks()[self.check]["messages"][self.variant][language].format(**_in_language(self.params, language))
+        return knowledge.checks(self.editor)[self.check]["messages"][self.variant][language].format(**_in_language(self.params, language))
 
     def fix(self, language="en"):
-        return _format(knowledge.checks()[self.check]["fix"][language], _in_language(self.params, language))
+        return _format(knowledge.checks(self.editor)[self.check]["fix"][language], _in_language(self.params, language))
 
 
 def _in_language(params, language):
@@ -128,19 +129,41 @@ class Context:
         if fab is not None:
             self.fab = fab
         self.nets = classify.net_table(board, profile)
-        self.grounds = classify.grounds(board, profile)
-        self.supplies = classify.supplies(board, profile)
+        self.grounds = frozenset(classify.grounds(board, profile))
+        self.supplies = frozenset(classify.supplies(board, profile))
+        self.reference_nets = self.grounds | self.supplies  # their filled zones can carry the return current of a signal
         self.pairs = classify.differential_pairs(board, profile)
-        self.kinds = {footprint.reference: classify.component_kind(footprint) for footprint in board.footprints}
+        names = [footprint.reference for footprint in board.footprints]
+        self.repeated = {name for name in names if not name or names.count(name) > 1}
+        self.kinds = {}                                     # per footprint: several may share a reference such as REF**
+        for footprint in board.footprints:
+            self.kinds[id(footprint)] = classify.component_kind(footprint)
+            for pad in footprint.pads:
+                pad.part = footprint
 
     def info(self, net):
         return self.nets.get(net) or classify.NetInfo(net, "signal")
 
-    def kind(self, reference):
-        return self.kinds.get(reference, "other")
+    def position(self, place):
+        """{"x": ..., "y": ...} for a message, as the program the board was drawn in shows it."""
+        x, y = self.board.shown_at(*place)
+        return {"x": number(x), "y": number(y)}
+
+    def kind(self, item):
+        """The family of a part, asked of the footprint or of one of its pads."""
+        return self.kinds.get(id(getattr(item, "part", item)), "other")
 
     def parts(self, *kinds):
-        return [footprint for footprint in self.board.footprints if self.kinds[footprint.reference] in kinds]
+        return [footprint for footprint in self.board.footprints if self.kinds[id(footprint)] in kinds]
+
+    def name_of(self, item):
+        """A part or pad as a message names it. Where several parts share a reference (REF**, a free pad) its position tells them apart."""
+        part = getattr(item, "part", item)
+        name = getattr(item, "identifier", None) or item.reference
+        if part is not None and part.reference in self.repeated:
+            place = self.position((item.x, item.y))
+            return f"{name or 'part'} ({place['x']}, {place['y']})"
+        return name
 
     @property
     def zones_ready(self):
@@ -148,16 +171,27 @@ class Context:
         zones = [zone for zone in self.board.zones if zone.kind == "zone" and zone.fill_enabled]
         return not zones or any(zone.fills for zone in zones)
 
-    @property
-    def reference_nets(self):
-        """Nets whose filled zones can carry the return current of a signal."""
-        return self.grounds | self.supplies
-
     def reference_fill(self, layer):
-        return self.board.fill_of(layer, self.reference_nets, "reference")
+        return self.board.fill_of(layer, self.reference_nets)
 
     def ground_fill(self, layer):
-        return self.board.fill_of(layer, self.grounds, "ground")
+        return self.board.fill_of(layer, self.grounds)
+
+    def reference_layers(self, layer):
+        """The layers that carry the return current of a track: its neighbours, and in each direction the first layer that is
+        mostly plane. In a stack with two signal layers over one plane the outer one refers to the plane beyond its neighbour."""
+        def find():
+            names = self.board.copper_layers
+            index, found = names.index(layer), list(self.board.adjacent_layers(layer))
+            for step in (-1, 1):
+                other = index + step
+                while 0 <= other < len(names):
+                    if self.reference_fill(names[other]).area() >= 0.25 * self.board.area:
+                        found.append(names[other])
+                        break
+                    other += step
+            return tuple(dict.fromkeys(found))
+        return self.board.cached_for(self.profile, ("reference_layers", layer), find) if layer in self.board.copper_layers else ()
 
 
 class Run:
@@ -166,7 +200,7 @@ class Run:
     def __init__(self, context, result):
         self.context = context
         self.result = result
-        self.definition = knowledge.checks()[result.id]
+        self.definition = knowledge.checks(context.board.editor)[result.id]
 
     def option(self, name, default):
         return self.context.profile.option(self.result.id, name, default)
@@ -186,7 +220,7 @@ class Run:
             value=None, limit=None, unit="mm", **params):
         params.setdefault("value", number(value))
         params.setdefault("limit", number(limit))
-        params.setdefault("layer", layer)
+        params.setdefault("layer", self.context.board.layer_title(layer))
         missing = set(_PLACEHOLDER.findall(self.definition["messages"][variant]["en"])) - set(params)
         if missing:
             raise KeyError(f"{self.result.id}/{variant} lacks {', '.join(sorted(missing))}")
@@ -194,7 +228,7 @@ class Run:
             self.result.id, variant, {key: text if isinstance(text, dict) else str(text).replace("{slash}", "/") for key, text in params.items()},
             severity or self.definition["severity"], status,
             at or (places[0] if places else None), layer, [name for name in objects if name], [name for name in nets if name],
-            [item for item in items if item][:200], list(places)[:200], value, limit, unit))
+            [item for item in items if item][:200], list(places)[:200], value, limit, unit, editor=self.context.board.editor))
 
 
 _MAKING = ("FAB-01", "FAB-02", "FAB-03", "FAB-05", "FAB-06", "FAB-08", "FAB-13")
@@ -263,13 +297,18 @@ class Review:
 
 
 def run(board, profile, only=None, progress=None):
-    """Review a board. ``only`` limits the run to some check ids or categories."""
+    """Review a board. ``only`` limits the run to some check ids (PWR-01), groups of ids (PWR) or categories (power)."""
     _load_checks()
     definitions = knowledge.checks()
-    wanted = set(only or ())
-    unknown = sorted(wanted - set(definitions) - {definition["category"] for definition in definitions.values()})
+    groups = {}
+    for identifier in definitions:
+        groups.setdefault(identifier.split("-")[0], set()).add(identifier)
+    wanted = {name if name in knowledge.categories() else name.upper() for name in only or ()}
+    unknown = sorted(wanted - set(definitions) - set(groups) - set(knowledge.categories()))
     if unknown:
-        raise ValueError(f"Unknown check or category: {', '.join(unknown)}. Categories: {', '.join(knowledge.categories())}")
+        raise ValueError(f"Unknown check or category: {', '.join(unknown)}. Categories: {', '.join(knowledge.categories())}; groups: {', '.join(groups)}")
+    for name in wanted & set(groups):
+        wanted = wanted | groups[name]
     begin = time.perf_counter()
     fit = manufacturer_fit(board, profile)
     context = Context(board, profile, None if profile.fab or not fit else knowledge.fabs()[fit[0]["key"]])

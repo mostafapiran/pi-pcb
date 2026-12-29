@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from . import knowledge
+from . import impedance, knowledge
 
 MIL = 0.0254
 SPEED_OF_LIGHT_MM_PS = 0.299792458
@@ -124,7 +124,11 @@ CALCULATORS = {
     "track_resistance": (track_resistance, "Resistance of a track", {"length_mm": 50.0, "width_mm": 1.0, "copper_mm": 0.035, "temperature_c": 20.0}, "ohm"),
     "spacing": (spacing, "Conductor spacing for a voltage, IPC-2221C", {"voltage": 48.0, "column": "B4"}, "mm"),
     "creepage": (creepage, "Creepage for a working voltage, IEC 60664-1", {"voltage_rms": 230.0, "column": "pcb_pd2"}, "mm"),
-    "microstrip_impedance": (microstrip_impedance, "Impedance of an outer track over a plane", {"width_mm": 0.3, "height_mm": 0.2, "epsilon_r": 4.2}, "ohm"),
+    "microstrip_impedance": (microstrip_impedance, "Impedance of an outer track over a plane, by formula", {"width_mm": 0.3, "height_mm": 0.2, "epsilon_r": 4.2}, "ohm"),
+    "track_impedance": (impedance.track_impedance, "Impedance of a track, by field solution; ground beside it and a second plane may be given",
+                        {"width_mm": 0.35, "height_mm": 0.2, "epsilon_r": 4.3, "copper_mm": 0.035, "ground_gap_mm": 0.0, "height_above_mm": 0.0}, "ohm"),
+    "pair_impedance": (impedance.pair_impedance, "Differential impedance of a pair, by field solution; ground beside it and a second plane may be given",
+                       {"width_mm": 0.28, "gap_mm": 0.15, "height_mm": 0.21, "epsilon_r": 4.3, "copper_mm": 0.035, "ground_gap_mm": 0.0, "height_above_mm": 0.0}, "ohm"),
     "critical_length": (critical_length_mm, "Length from which a track is a transmission line", {"rise_time_ns": 1.0, "epsilon_effective": 3.2}, "mm"),
 }
 
@@ -136,6 +140,8 @@ _MODEL_SOURCES = {"ipc-2152": "ipc2152.fit", "ipc-2152-vacuum": "ipc2152.vacuum"
 def _source(name, values):
     """The document a result rests on; None for textbook formulas."""
     key = _SOURCES.get(name) or _MODEL_SOURCES.get(values.get("model"))
+    if name in ("track_impedance", "pair_impedance"):
+        return "two-dimensional field solution (method of moments), without solder mask; within about 2 % for the cross-section given"
     return knowledge.limit(key)["source"] if key else None
 
 

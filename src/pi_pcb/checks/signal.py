@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import math
+import re
 
-from .. import formulas, geometry, knowledge, netgraph
+from .. import formulas, geometry, knowledge, netgraph, sections
 from ..engine import examples, number, register
 
 _LABELS = {"usb2": "USB 2.0", "usb3": "USB 3", "pcie": "PCI Express", "hdmi": "HDMI/DVI", "sata": "SATA", "displayport": "DisplayPort",
@@ -127,9 +128,10 @@ def return_path(context, run):
     for net in sorted(critical):
         joints = [via.at for via in board.vias_by_net.get(net, ())] + [(pad.x, pad.y) for pad in board.pads_by_net.get(net, ())]
         total = bare = 0.0
-        longest, where, layers, items = 0.0, None, set(), []
+        longest, where, items = 0.0, None, []
         for track in board.tracks_by_net[net]:
-            fills = [context.reference_fill(layer) for layer in board.adjacent_layers(track.layer)]
+            beside = context.reference_layers(track.layer)
+            fills = [context.reference_fill(layer) for layer in beside]
             total += track.length
             points = list(_walk(track, step))
             piece = track.length / max(1, len(points) - 1)
@@ -142,7 +144,6 @@ def return_path(context, run):
                 start = start or (x, y)
                 stretch += piece
                 bare += piece
-                layers.update(board.adjacent_layers(track.layer))
                 if track.uuid not in items:
                     items.append(track.uuid)
                 if stretch > longest:
@@ -150,7 +151,7 @@ def return_path(context, run):
         run.examined()
         if longest > longest_allowed and (bare > share_allowed * total or bare > 10.0):
             run.add("gap", severity="warning" if longest > 5.0 else "info", nets=[net], items=items, places=[where], value=bare, limit=longest_allowed,
-                    net=net, reason=label(context.info(net).reason), length=number(total, 1), longest=number(longest, 1), x=number(where[0]), y=number(where[1]))
+                    net=net, reason=label(context.info(net).reason), length=number(total, 1), longest=number(longest, 1), **context.position(where))
 
 
 @register("SIG-04")
@@ -189,7 +190,7 @@ def return_via(context, run):
         if far:
             gap, via = max(far, key=lambda item: item[0])
             run.add("far", nets=[net], items=[item.uuid for _, item in far], places=[item.at for _, item in far], value=gap, limit=limit, net=net,
-                    reason=label(info.reason), x=number(via.x), y=number(via.y))
+                    reason=label(info.reason), **context.position(via.at))
 
 
 @register("SIG-05")
@@ -204,7 +205,7 @@ def crystal(context, run):
         best = {}
         for pad in footprint.pads:
             for other in board.pads_by_net.get(pad.net, ()) if pad.net in nets else ():
-                if context.kind(other.reference) in ("ic", "module"):
+                if context.kind(other) in ("ic", "module"):
                     gap = math.hypot(other.x - pad.x, other.y - pad.y)
                     if pad.net not in best or gap < best[pad.net][0]:
                         best[pad.net] = (gap, pad, other)
@@ -284,3 +285,67 @@ def parallel_run(context, run):
             reported.add((net, other))
             run.add("parallel", layer=layer, nets=[net, other], items=sorted(set(items)), places=[place], value=length, limit=allowed, net=net,
                     reason=label(info.reason), other=other, gap=number(gap))
+
+
+COAX = re.compile(r"U\.?FL|IPEX|MHF|(?:^|[^A-Z])SMA(?![A-Z])|MMCX|MCX|COAX|ANTENNA|(?:^|[:_ \-])ANT(?:$|[_ \-\d])", re.I)
+
+
+@register("SIG-07")
+def line_impedance(context, run):
+    """Solve the cross-section of every fast pair and antenna line and compare it with what the interface asks for."""
+    board = context.board
+    limits = knowledge.limit("line.impedance")
+    table, allowance = limits["interfaces"], limits["allowance"]
+    shortest = run.option("length_mm", 8.0)
+    lines = [(pair, pair.positive, pair.negative, table[pair.interface.key]) for pair in context.pairs
+             if pair.interface and pair.interface.key in table and board.tracks_by_net.get(pair.positive) and board.tracks_by_net.get(pair.negative)]
+    lines += [(None, net, None, limits["radio"]) for net, info in sorted(context.nets.items()) if info.reason == "rf" and board.tracks_by_net.get(net) and _reaches_antenna(context, net)]
+    if not lines:
+        return
+    if not sections.has_stackup(board):
+        run.undecided("no-stackup")
+        return
+    if not context.zones_ready:
+        run.undecided("zones-unfilled")
+        return
+    groups = {}
+    for pair, net, partner, wanted in lines:
+        found = sections.along(context, net, partner)
+        length = sum(found.values())
+        if length < (shortest if pair else run.option("radio_mm", 4.0)):
+            continue
+        parts, value, _total = sections.typical(found)
+        if not sections.is_plausible(value):
+            continue
+        run.examined()
+        if wanted["low"] * (1 - allowance) <= value <= wanted["high"] * (1 + allowance):
+            continue
+        section = parts[0][0]
+        tolerant = pair is not None and pair.interface.key in ("usb2", "ethernet") and length < 50.0        # short against the edges of these signals
+        built = (section.layer, section.width, section.gap, section.below, section.above, section.ground_gap if section.sides == 2 else None)
+        groups.setdefault((pair.interface.key if pair else None, tolerant, built), []).append((value, pair, net, partner, section, wanted))
+    for (key, tolerant, _built), members in groups.items():             # pairs built alike miss alike: one finding for all of them
+        value, _pair, _net, _partner, section, wanted = max(members, key=lambda item: abs(item[0] - wanted_middle(item[5])))
+        better = section.width_for(wanted["target"])
+        ground = number(section.ground_gap)
+        beside = {"en": f", ground {ground} mm beside it", "fa": f" و زمین در {ground} میلی‌متری کنار آن"} if section.sides == 2 else {"en": "", "fa": ""}
+        advice = {"en": f" With this spacing, tracks of about {number(better)} mm would give {wanted['target']} ohm.",
+                  "fa": f" با همین فاصله‌ها، ترک حدود {number(better)} میلی‌متر به {wanted['target']} اهم می‌رسد."} if better else {"en": "", "fa": ""}
+        nets = [name for item in members for name in item[2:4] if name]
+        tracks = [track for name in nets for track in board.tracks_by_net[name]]
+        common = dict(layer=section.layer, nets=nets, items=[track.uuid for track in tracks], places=[board.tracks_by_net[item[2]][0].start for item in members],
+                      value=round(value), limit=wanted["target"], unit="ohm", width=number(section.width), height=number(section.below), beside=beside, advice=advice,
+                      low=number(wanted["low"]), high=number(wanted["high"]))
+        if key:
+            run.add("pair", severity="info" if tolerant else None, pair=examples([item[1].name for item in members], 3), interface=label(key), gap=number(section.gap), **common)
+        else:
+            run.add("single", net=examples(nets, 3), target=wanted["target"], **common)
+
+
+def wanted_middle(wanted):
+    return (wanted["low"] + wanted["high"]) / 2
+
+
+def _reaches_antenna(context, net):
+    """RF lines are those that end at an antenna, its connector or its matching parts; control lines of an RF part are not."""
+    return any(COAX.search(f"{pad.part.library_id} {pad.part.value} {pad.part.description}") for pad in context.board.pads_by_net.get(net, ()))

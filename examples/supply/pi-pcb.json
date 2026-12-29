@@ -6,6 +6,9 @@
     "+5V": {
       "current": 1.6,
       "voltage": 5
+    },
+    "VIN": {
+      "current": 0.8
     }
   }
 }

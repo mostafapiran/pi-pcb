@@ -226,6 +226,114 @@ def capsule_polygon(ax, ay, bx, by, radius, steps=6):
     return points
 
 
+def circle_union(circles, steps=24):
+    """Outlines around circles [(x, y, radius)] that may overlap, as closed loops.
+
+    Loops around the circles have a positive polygon_area, loops around gaps they enclose a negative one.
+    """
+    circles = list(dict.fromkeys(circle for circle in circles if circle[2] > EPSILON))
+    if not circles:
+        return []
+    grid = Grid(max(1.0, 2 * max(radius for _, _, radius in circles)))
+    for index, (x, y, radius) in enumerate(circles):
+        grid.add((x - radius, y - radius, x + radius, y + radius), index)
+    loops, arcs = [], []
+    for index, (x, y, radius) in enumerate(circles):
+        covered, inside = [], False
+        for other in grid.query((x - radius, y - radius, x + radius, y + radius)):
+            if other == index:
+                continue
+            ox, oy, other_radius = circles[other]
+            gap = math.hypot(ox - x, oy - y)
+            if gap >= radius + other_radius - EPSILON:
+                continue
+            if gap + radius <= other_radius + EPSILON:
+                inside = True
+                break
+            if gap + other_radius <= radius + EPSILON:
+                continue
+            heading = math.atan2(oy - y, ox - x)
+            half = math.acos(max(-1.0, min(1.0, (gap * gap + radius * radius - other_radius * other_radius) / (2 * gap * radius))))
+            start = (heading - half) % math.tau
+            covered.append((start, min(start + 2 * half, math.tau)))
+            if start + 2 * half > math.tau:             # it runs on through the angle zero
+                covered.append((0.0, start + 2 * half - math.tau))
+        if inside:
+            continue
+        if not covered:
+            loops.append(circle_polygon(x, y, radius, steps))
+            continue
+        reach = 0.0
+        for start, end in sorted(covered) + [(math.tau, math.tau)]:
+            if start > reach + 1e-9:                # what lies between two covered stretches is on the outside
+                count = max(1, math.ceil((start - reach) / math.tau * steps))
+                arcs.append([(x + radius * math.cos(reach + (start - reach) * step / count),
+                              y + radius * math.sin(reach + (start - reach) * step / count)) for step in range(count + 1)])
+            reach = max(reach, end)
+    starts = {}
+    for number, arc in enumerate(arcs):
+        starts.setdefault((round(arc[0][0], 3), round(arc[0][1], 3)), []).append(number)
+    used = set()
+    for number, arc in enumerate(arcs):
+        if number in used:
+            continue
+        loop, current = [], number
+        while current is not None and current not in used:
+            used.add(current)
+            loop.extend(arcs[current][:-1])
+            end, following = arcs[current][-1], None
+            column, row = round(end[0], 3), round(end[1], 3)
+            for dx in (0, -0.001, 0.001):
+                for dy in (0, -0.001, 0.001):
+                    for candidate in starts.get((round(column + dx, 3), round(row + dy, 3)), ()):
+                        gap = distance(arcs[candidate][0], end)
+                        if candidate not in used and gap < 0.002 and (following is None or gap < following[0]):
+                            following = (gap, candidate)
+            current = following[1] if following else None
+        if len(loop) >= 3:
+            loops.append(loop)
+    return loops
+
+
+def joined_loops(outline, holes):
+    """One polygon, as [x0, y0, x1, y1, ...], for an outline with holes: each hole hangs on a slit without width.
+
+    KiCad writes filled zones this way. A hole turns the other way round than the outline, so areas come out right.
+    """
+    outline = list(outline) if polygon_area(outline) >= 0 else list(outline)[::-1]
+    flat = [value for point in outline for value in point]
+    anchor = outline[0]
+    slits = [hole if polygon_area(hole) < 0 else hole[::-1] for hole in holes if len(hole) >= 3]
+    for hole in slits:
+        flat.extend(anchor)
+        for point in hole:
+            flat.extend(point)
+        flat.extend(hole[0])
+    if slits:
+        flat.extend(anchor)
+    return flat
+
+
+def shrunk(outline, margin):
+    """The polygon with every edge moved inwards by margin, for outlines whose features are larger than the margin."""
+    points = list(outline) if polygon_area(outline) >= 0 else list(outline)[::-1]
+    lines = []
+    for a, b in zip(points, points[1:] + points[:1]):
+        length = distance(a, b)
+        if length > EPSILON:
+            ux, uy = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+            lines.append((a[0] - uy * margin, a[1] + ux * margin, ux, uy))
+    result = []
+    for (x0, y0, ux, uy), (x1, y1, vx, vy) in zip(lines[-1:] + lines[:-1], lines):
+        turn = ux * vy - uy * vx
+        if abs(turn) < 1e-6:
+            result.append((x1, y1))
+        else:
+            way = ((x1 - x0) * vy - (y1 - y0) * vx) / turn
+            result.append((x0 + ux * way, y0 + uy * way))
+    return result
+
+
 def rounded_rectangle(width, height, radius, steps=4):
     """Outline around the origin; radius 0 gives the four corners."""
     half_width, half_height = width / 2, height / 2

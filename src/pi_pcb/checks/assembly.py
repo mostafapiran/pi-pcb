@@ -8,7 +8,6 @@ from .. import classify, geometry, knowledge
 from ..engine import examples, number, register
 
 _NOT_PLACED = ("graphic", "mounting_hole", "testpoint", "fiducial", "jumper")
-_PACKAGE = re.compile(r"(?:^|[_:])(01005|0201|0402|0603|0805|1206|1210|1812|2010|2512)(?:$|[_\W])")
 _SIDES = {"F": {"en": "Front", "fa": "رو"}, "B": {"en": "Back", "fa": "پشت"}}
 _SCREWS = ((1.7, "M1.6", 3.2), (2.6, "M2", 4.0), (3.0, "M2.5", 5.0), (3.9, "M3", 6.0), (5.0, "M4", 8.0), (6.0, "M5", 10.0), (7.5, "M6", 12.0))
 
@@ -16,7 +15,7 @@ _SCREWS = ((1.7, "M1.6", 3.2), (2.6, "M2", 4.0), (3.0, "M2.5", 5.0), (3.9, "M3",
 def placed_parts(context, side=None):
     """Surface-mount parts a machine places."""
     return [footprint for footprint in context.board.footprints
-            if context.kind(footprint.reference) not in _NOT_PLACED and footprint.is_smd and not footprint.dnp
+            if context.kind(footprint) not in _NOT_PLACED and footprint.is_smd and not footprint.dnp
             and (side is None or footprint.side == side)]
 
 
@@ -24,7 +23,7 @@ def poured_share(context, pad, layer, distance=0.15):
     """How much of a pad's rim touches poured copper of its own net: about 1 for a solid joint, less than half with thermal relief."""
     if not pad.net or not context.board.zones_by_net.get(pad.net):
         return 0.0
-    fill = context.board.fill_of(layer, {pad.net}, f"net:{pad.net}")
+    fill = context.board.fill_of(layer, {pad.net})
     if not fill.crossings:
         return 0.0
     outline = pad.outline
@@ -52,7 +51,7 @@ def thermal_relief(context, run):
         return
     solid = []
     for footprint in context.board.footprints:
-        if context.kind(footprint.reference) in _NOT_PLACED or footprint.dnp:
+        if context.kind(footprint) in _NOT_PLACED or footprint.dnp:
             continue
         for pad in footprint.pads:
             if not pad.is_plated_hole or not pad.net or "heatsink" in pad.fab_property or max(pad.drill) < run.option("smallest_drill_mm", 0.6):
@@ -151,10 +150,10 @@ def test_access(context, run):
     hidden, total = [], 0
     for net in sorted(context.supplies | context.grounds):
         pads = board.pads_by_net.get(net, ())
-        if len(pads) < 4 or net.startswith("Net-("):
+        if len(pads) < 4 or classify.is_unnamed(net):
             continue
         total += 1
-        if not any(pad.kind == "thru_hole" or context.kind(pad.reference) in ("testpoint", "connector") for pad in pads):
+        if not any(pad.kind == "thru_hole" or context.kind(pad) in ("testpoint", "connector") for pad in pads):
             hidden.append(net)
     run.examined(total)
     if hidden:
@@ -207,18 +206,18 @@ def screw_heads(context, run):
         if worst:
             gap, item, layer = worst
             run.add("close", layer=layer, objects=[footprint.reference], nets=[item.net], items=[item.uuid, footprint.uuid], places=[(hole.x, hole.y)],
-                    value=max(0.0, gap), limit=needed, hole=footprint.reference, net=item.net or "track", screw=screw[1])
+                    value=max(0.0, gap), limit=needed, hole=context.name_of(footprint), net=item.net or "track", screw=screw[1])
 
 
 @register("ASM-08")
 def packages(context, run):
     groups = {}
     for footprint in context.parts("resistor", "capacitor"):
-        match = _PACKAGE.search(footprint.library_id)
+        size = classify.chip_size(footprint.library_id)
         value = footprint.value.strip()
-        if match and value and value not in ("~", "DNP", "NC") and not footprint.dnp:
+        if size and value and value not in ("~", "DNP", "NC") and not footprint.dnp:
             run.examined()
-            groups.setdefault((context.kind(footprint.reference), value.lower()), {}).setdefault(match.group(1), []).append(footprint)
+            groups.setdefault((context.kind(footprint), value.lower()), {}).setdefault(size, []).append(footprint)
     mixed = []
     for (kind, _), sizes in groups.items():
         if len(sizes) > 1:

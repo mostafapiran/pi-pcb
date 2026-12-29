@@ -2,13 +2,14 @@
  "schema": "pi-pcb/review/1",
  "tool": {
   "name": "Pi PCB",
-  "version": "0.1.0"
+  "version": "0.2.0"
  },
- "made_at": "2026-12-29T10:33:03+00:00",
- "seconds": 0.03,
+ "made_at": "2026-01-01T00:00:00+00:00",
+ "seconds": 0.0,
  "board": {
   "name": "demo",
-  "source": "C:\\Users\\nima\\Desktop\\Pi_PCB\\examples\\voltage\\demo.kicad_pcb",
+  "source": "demo.kicad_pcb",
+  "editor": "kicad",
   "file_version": "20241229",
   "size_mm": [
    60.0,
@@ -32,15 +33,26 @@
    "rev": "",
    "company": ""
   },
-  "has_project": true
+  "has_project": true,
+  "project": "",
+  "layer_titles": {
+   "F.Cu": "F.Cu",
+   "B.Cu": "B.Cu"
+  },
+  "origin_mm": [
+   0.0,
+   0.0
+  ],
+  "warnings": []
  },
+ "remarks": [],
  "verdict": "hold",
  "counts": {
   "safety": 0,
   "error": 2,
   "warning": 6,
   "info": 2,
-  "open": 2,
+  "open": 3,
   "waived": 0
  },
  "manufacturer": {
@@ -87,7 +99,7 @@
   }
  ],
  "profile": {
-  "file": "C:\\Users\\nima\\Desktop\\Pi_PCB\\examples\\voltage\\pi-pcb.json",
+  "file": "pi-pcb.json",
   "temperature_rise_c": 10.0,
   "current_model": "ipc-2152",
   "nets": {
@@ -153,6 +165,96 @@
    "examined": 3,
    "hidden_findings": 0,
    "note": null
+  },
+  {
+   "id": "CIR-01",
+   "category": "circuit",
+   "title": {
+    "en": "USB-C port without its CC resistors",
+    "fa": "پورت USB-C بدون مقاومت‌های CC"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "CIR-02",
+   "category": "circuit",
+   "title": {
+    "en": "I2C bus without proper pull-ups",
+    "fa": "گذرگاه I2C بدون پول‌آپ مناسب"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "CIR-03",
+   "category": "circuit",
+   "title": {
+    "en": "Crystal without matching load capacitors",
+    "fa": "کریستال بدون خازن بار مناسب"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "CIR-04",
+   "category": "circuit",
+   "title": {
+    "en": "LED without a series resistor",
+    "fa": "LED بدون مقاومت سری"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "CIR-05",
+   "category": "circuit",
+   "title": {
+    "en": "Supply pin of a chip not connected",
+    "fa": "پایهٔ تغذیهٔ تراشه وصل نیست"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "CIR-06",
+   "category": "circuit",
+   "title": {
+    "en": "Bus without a termination resistor",
+    "fa": "گذرگاه بدون مقاومت پایانی"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
   },
   {
    "id": "FAB-01",
@@ -500,6 +602,21 @@
    "note": null
   },
   {
+   "id": "SIG-07",
+   "category": "signal",
+   "title": {
+    "en": "Impedance of a line misses its target",
+    "fa": "امپدانس خط با هدف آن نمی‌خواند"
+   },
+   "status": "open",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Not judged: the board file does not give the thickness of its layers.",
+    "fa": "قضاوت نشد: ضخامت لایه‌ها در فایل برد نیامده است."
+   }
+  },
+  {
    "id": "EMC-01",
    "category": "emc",
    "title": {
@@ -712,7 +829,7 @@
  ],
  "findings": [
   {
-   "key": "2325b19a00",
+   "key": "5cb7304194",
    "check": "CFG-04",
    "variant": "default",
    "severity": "info",
@@ -732,9 +849,9 @@
    "layer": "",
    "objects": [],
    "nets": [
-    "AC_N",
+    "+60V",
     "AC_L",
-    "+60V"
+    "AC_N"
    ],
    "items": [],
    "places": [],

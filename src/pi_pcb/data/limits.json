@@ -631,6 +631,139 @@
     "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
     "access": "secondary"
    }
+  },
+  "line.impedance": {
+   "quantity": "Differential impedance of a pair, and impedance of an antenna line",
+   "unit": "ohm",
+   "interfaces": {
+    "usb2": {
+     "target": 90,
+     "low": 76.5,
+     "high": 103.5,
+     "basis": "90 ohm +-15 %: TI SLLA414A 2.1; 81 to 99: TI SPRAAR7J table A-1"
+    },
+    "usb3": {
+     "target": 90,
+     "low": 76.5,
+     "high": 103.5,
+     "basis": "90 ohm +-15 %: TI SLLA414A 2.2; 83.7 to 96.3: TI SPRAAR7J table A-2"
+    },
+    "hdmi": {
+     "target": 100,
+     "low": 85,
+     "high": 115,
+     "basis": "100 ohm +-15 %: TI SLLA414A 2.3; 90 to 110: TI SPRAAR7J table A-2"
+    },
+    "displayport": {
+     "target": 100,
+     "low": 90,
+     "high": 110,
+     "basis": "100 ohm +-10 %: TI SLLA414A 2.4; TI SPRACP4A p. 20"
+    },
+    "pcie": {
+     "target": 90,
+     "low": 72.5,
+     "high": 110,
+     "basis": "85 ohm, 72.5 to 97.5: TI SPRACP4A p. 23; 100 ohm, 90 to 110: TI SPRAAR7J table A-2. Both kinds are in use, so the range covers both"
+    },
+    "sata": {
+     "target": 100,
+     "low": 85,
+     "high": 115,
+     "basis": "85 to 115: TI SPRAAR7J table A-2"
+    },
+    "mipi": {
+     "target": 100,
+     "low": 85,
+     "high": 115,
+     "basis": "85 to 115: TI SPRACP4A p. 25"
+    },
+    "serdes": {
+     "target": 100,
+     "low": 85,
+     "high": 115,
+     "basis": "SGMII, 85 to 115: TI SPRACP4A p. 28"
+    },
+    "ethernet": {
+     "target": 100,
+     "low": 90,
+     "high": 110,
+     "basis": "100 ohm +-10 %: TI SNLA387 p. 2"
+    },
+    "lvds": {
+     "target": 100,
+     "low": 90,
+     "high": 110,
+     "basis": "near 100 ohm: TI SLLA014A p. 4; the +-10 % are an engineering value"
+    }
+   },
+   "radio": {
+    "target": 50,
+    "low": 45,
+    "high": 55,
+    "basis": "50 ohm: Espressif, ESP32 Hardware Design Guidelines, RF layout; the +-10 % are an engineering value"
+   },
+   "allowance": 0.05,
+   "note": "Computed from the stackup in the file by a two-dimensional field solution without solder mask. The allowance covers the mask, etching and the permittivity.",
+   "source": {
+    "document": "TI SPRAAR7J, SPRACP4A, SLLA414A and SNLA387",
+    "edition": "read 2026-12-29",
+    "locator": "per interface, see 'basis'",
+    "url": "https://www.ti.com/lit/an/spraar7j/spraar7j.pdf",
+    "access": "primary, free to read"
+   }
+  },
+  "usbc.rd": {
+   "quantity": "Resistor from each CC pin of a USB-C sink to ground",
+   "unit": "kohm",
+   "nominal": 5.1,
+   "min": 4.08,
+   "max": 6.12,
+   "note": "+-20 %; +-10 % is needed to read how much current the source offers",
+   "source": {
+    "document": "ST AN5225, USB Type-C Power Delivery using STM32",
+    "edition": "Rev. 7",
+    "locator": "table 6, p. 10, after the USB Type-C specification",
+    "url": "https://www.st.com/resource/en/application_note/an5225-usb-typec-power-delivery-using-stm32-mcus-and-mpus-stmicroelectronics.pdf",
+    "access": "primary, free to read"
+   }
+  },
+  "i2c.pullup": {
+   "quantity": "Smallest pull-up of an I2C line: (supply - low level) / sink current",
+   "unit": "",
+   "low_level_v": 0.4,
+   "sink_a": 0.003,
+   "note": "For standard and fast mode devices, which sink 3 mA",
+   "source": {
+    "document": "TI SLVA689A, I2C Bus Pullup Resistor Calculation",
+    "edition": "Rev. A",
+    "locator": "section 2, equation 1 and table 2-1",
+    "url": "https://www.ti.com/lit/an/slva689a/slva689a.pdf",
+    "access": "primary, free to read"
+   }
+  },
+  "crystal.load": {
+   "quantity": "Load capacitors of a crystal",
+   "unit": "",
+   "source": {
+    "document": "ST AN2867, oscillator design guide",
+    "edition": "Rev. 25",
+    "locator": "section 3.3, load capacitance",
+    "url": "https://www.st.com/resource/en/application_note/an2867-oscillator-design-guide-for-stm8afal8-and-stm32-microcontrollers-stmicroelectronics.pdf",
+    "access": "primary, free to read"
+   }
+  },
+  "bus.termination": {
+   "quantity": "Resistor between the lines at each end of a CAN or RS-485 bus",
+   "unit": "ohm",
+   "ohm": 120,
+   "source": {
+    "document": "TI SLLA270 (CAN) and SLLA272D (RS-485)",
+    "edition": "January 2008; Rev. D",
+    "locator": "section 4.5; section 6",
+    "url": "https://www.ti.com/lit/an/slla270/slla270.pdf",
+    "access": "primary, free to read"
+   }
   }
  }
 }

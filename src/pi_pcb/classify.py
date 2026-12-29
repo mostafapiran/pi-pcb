@@ -16,7 +16,10 @@ CHASSIS = re.compile(r"^(?:EARTH|PE|CHASSIS|SHIELD|SHLD|CASE|FGND|EGND|CGND)\w*$
 NOT_A_SUPPLY = re.compile(r"(?:^|[_.\-/])(?:N?EN|ENABLE|PG|PGOOD|PWRGD|SENSE|SNS|FB|DET|DETECT|ALERT|FAULT|FLT|ADJ|SW|STAT|CTRL|ON|OFF|MON|ISENSE|OK|RST|RESET|(?:PWR_?)?(?:BUT|BTN|BUTTON|KEY))\d?(?:$|[_.\-)])", re.I)
 SUPPLY = re.compile(
     r"^[+\-]?\d+(?:[.,]\d+)?V\d*\w{0,6}$|^[+\-]\d+(?:[.,]\d+)?$|^V[_\-]?(?:CC|DD|BUS|BAT|BATT|IN|OUT|SYS|PP|EE|M|MOT|AA|IO|CORE|USB|REG|TT|DDQ|CAP|SUP|SUPPLY|PWR|LOGIC|RAW|EXT|DC|PERI|MEM|PLL|ANA|DIG)\w{0,8}$"
-    r"|^[+\-]?V?(?:BAT|BATT|BATTERY)[+]?$|^(?:PWR|POWER|AVDD|AVCC|DVDD|DVCC|IOVDD|VREG)\w*$|^[+]V\w*$", re.I)
+    r"|^[+\-]?V?(?:BAT|BATT|BATTERY)[+]?$|^(?:PWR|POWER|AVDD|AVCC|DVDD|DVCC|IOVDD|VREG)\w*$|^[+]V\w*$|^[+]?(?:DC|HV)[_\-]?(?:BUS|LINK|DC)\w{0,4}[+]?$", re.I)
+SUPPLY_PIN = re.compile(                                # what a chip calls its supply and ground pins
+    r"^(?:[ADGPS]?V(?:CC|DD|BAT|SYS|BUS|SS|EE|M|S)|[ADPS]?GND|V?(?:BAT|SYS)|VCAP|EPAD|VS?[+])(?:[_ (/\-]*(?:\d{1,2}(?!\d)|[ABDPQS]|IO|SPI|PLL|USB|CORE|IN|INT|EXT|ANA|DIG|LV|HV|PWR|LOGIC|EP|PAD|POWER ?PAD))*\)?$"
+    r"|^[AP]?VIN(?:_?(?:\d{1,2}|[AB]|LV|HV|PWR))?$", re.I)
 VOLTAGE = re.compile(r"(?<![A-Z0-9.])([+\-]?)(\d{1,4})(?:V(\d{1,2})(?!\d)|[.,](\d{1,2})V|V(?![A-Z0-9]*\d))", re.I)
 MAINS = re.compile(r"(?:^|[_.\-/])(?:MAINS|VAC|AC[_\-]?(?:L|N|IN|LINE|HOT)|LINE|NEUTRAL|LIVE|PHASE[_\-]?[LUVW]?)\d?(?:$|[_.\-/])", re.I)
 
@@ -37,12 +40,33 @@ _PREFIX = {
     "Y": "crystal", "XTAL": "crystal", "XT": "crystal", "OSC": "crystal", "SW": "switch", "S": "switch", "BTN": "switch", "KEY": "switch",
     "F": "fuse", "K": "relay", "RL": "relay", "RLY": "relay", "T": "transformer", "TR": "transformer",
     "TP": "testpoint", "FID": "fiducial", "H": "mounting_hole", "MH": "mounting_hole", "HOLE": "mounting_hole",
+    "VT": "transistor", "VD": "diode", "DA": "ic", "DD": "ic", "XP": "connector", "HL": "led", "ZQ": "crystal", "SB": "switch",
     "JP": "jumper", "SJ": "jumper", "NT": "jumper", "BT": "battery", "BAT": "battery", "MK": "audio", "MIC": "audio", "LS": "audio", "BZ": "audio",
 }
 
 
-_SOCKET = re.compile(r"(?:^|[:_\- ])(?:CONN|CONNECTOR|JST|HDR|PINHEADER|PINSOCKET|TERMINALBLOCK|FPC|FFC|RJ45|SIM+\d|SIMM|SODIMM|DIMM|SIM4X\d|M\.2|MOLEX|HIROSE)", re.I)
+_SOCKET = re.compile(r"(?:^|[:_\- ])(?:CONN|CONNECTOR|CON(?=-)|JST|HDR|PINHEADER|PINSOCKET|TERMINALBLOCK|FPC|FFC|RJ45|SIM+\d|SIMM|SODIMM|DIMM|SIM4X\d|M\.2|MOLEX|HIROSE)", re.I)
 REGULATOR = re.compile(r"REGULATOR|BUCK|BOOST|CONVERTER|DC-?DC|STEP-?(?:UP|DOWN)|SWITCHING|PMIC|CHARGER|TPS\d|TLV6\d|LMR?\d{4,}|LT\d{4}|LTC\d{4}|MP\d{4}|AP6\d|XL\d{4}|MT\d{4}|SY\d{4}|NCP\d|MCP16\d|ADP\d|BQ\d|NPM\d|AOZ\d", re.I)
+
+
+_UNNAMED = re.compile(r"^Net-\(|^unconnected-\(|^Net[A-Z]{1,4}\$?\d+[A-Z]?(?:_[A-Z]\d*)?_[\w$]{1,6}$")
+
+
+def is_unnamed(net):
+    """A name the program made up from a pin: KiCad's "Net-(U1-Pad3)" and "unconnected-(...)", Altium's "NetU1_3"."""
+    return _UNNAMED.match(net) is not None
+
+
+_WORDS = [(family, re.compile(pattern, re.I)) for family, pattern in (
+    ("ferrite", r"\bFERRITE|\bBEAD\b"), ("capacitor", r"\bCAPACITOR|\bCAP\b"), ("resistor", r"\bRESISTOR|\bRES\b"), ("inductor", r"\bINDUCTOR|\bCHOKE"),
+    ("transformer", r"\bTRANSFORMER|\bBALUN"), ("crystal", r"\bCRYSTAL"), ("connector", r"\bCONN(?:ECTOR)?\b|\bHEADER\b|\bRECEPTACLE|\bSOCKET\b"),
+    ("transistor", r"\bTRANSISTOR|\bMOSFET"), ("diode", r"\bDIODE|\bTVS\b"))]
+
+
+# How distributors begin a description, which Altium libraries often keep: "MOSFET 2P-CH 20V 2.9A CHIPFET", "CONN RCPT 20POS 0.4MM SMD"
+_LEADING = {"MOSFET": "transistor", "TRANS": "transistor", "CONN": "connector", "DIODE": "diode", "TVS": "diode", "CAP": "capacitor", "RES": "resistor", "IND": "inductor",
+            "FERRITE": "ferrite", "CRYSTAL": "crystal", "LED": "led", "FUSE": "fuse", "RELAY": "relay", "SWITCH": "switch"}
+_CONTROLS = re.compile(r"DRIVER|DRVR|DVR|GATE|CTRL|CONTROL|PROTECT", re.I)
 
 
 def leaf(net):
@@ -62,6 +86,11 @@ def is_chassis(net):
 def is_supply_name(net):
     name = leaf(net)
     return bool(name) and SUPPLY.match(name) is not None and not NOT_A_SUPPLY.search(name) and not is_ground(net)
+
+
+def supply_pins_known(footprint):
+    """Does the library say which pins are supplies? A type that was read from the pin's name does not count."""
+    return any(pad.pin_type.startswith("power") and not pad.pin_type.endswith("+by_name") for pad in footprint.pads)
 
 
 def voltage_from_name(net):
@@ -107,11 +136,38 @@ def component_kind(footprint):
     if prefix in ("D", "LED") and re.search(r"LED", text, re.I):
         return "led"
     kind = _PREFIX.get(prefix)
+    if kind == "ic" and not _CONTROLS.search(footprint.description):       # some designers call everything with many pins U
+        kind = _LEADING.get(re.match(r"\w*", footprint.description).group(0).upper(), kind)
     if prefix == "X" and re.search(r"MHz|kHz|XTAL|crystal", text, re.I):
         return "crystal"
     if kind is None:
+        words = f"{footprint.fields.get('Library Ref', '')} {footprint.value} {footprint.description}"
+        kind = next((family for family, pattern in _WORDS if pattern.search(words)), None)
+    if kind is None:
         kind = "ic" if len(footprint.pads) >= 6 and footprint.is_smd else "other"
     return kind
+
+
+_CHIP = re.compile(r"(?:^|[_:\W]|(?<=[A-Za-z]))(01005|0201|0402|0603|0805|1206|1210|1812|2010|2512)(?!\d)")
+_IPC_CHIP = re.compile(r"(?:CAPC|RESC|INDC|BEADC|LEDC|FUSC|DIOC)(\d{4})(?:X\d{2,3})?[LMN]?\b|(?:CAPC|RESC|INDC|BEADC|LEDC|FUSC|DIOC)(\d{2,3})X(\d{2,3})X", re.I)
+_METRIC = {"0402": "01005", "0603": "0201", "1005": "0402", "1608": "0603", "2012": "0805", "2013": "0805", "3216": "1206", "3225": "1210", "4532": "1812",
+           "5025": "2010", "6332": "2512"}
+
+
+def chip_size(library_id):
+    """The size code of a chip part in inches ("0603") from its footprint's name, or None.
+
+    KiCad writes R_0603_1608Metric; names after IPC-7351, common in Altium libraries, give millimetres:
+    RESC1608X50N, or in hundredths CAPC100X50X56L25N.
+    """
+    name = library_id.rsplit(":", 1)[-1]
+    match = _IPC_CHIP.search(name)
+    if match:
+        if match.group(1):
+            return _METRIC.get(match.group(1))
+        return _METRIC.get(f"{round(int(match.group(2)) / 10):02d}{round(int(match.group(3)) / 10):02d}")
+    match = _CHIP.search(name)
+    return match.group(1) if match else None
 
 
 def farads(value):
@@ -203,6 +259,10 @@ def differential_pairs(board, profile=None):
     def build():
         names = set(board.nets)
         pairs, used = [], set()
+        for _name, positive, negative in board.declared_pairs:          # Altium keeps a list of pairs, whatever they are called
+            if positive in names and negative in names and positive != negative and not {positive, negative} & used:
+                pairs.append(Pair(f"{leaf(positive)} / {leaf(negative)}", positive, negative, interface_of(positive)))
+                used.update((positive, negative))
         for net in sorted(names):
             if net in used or is_ground(net) or is_supply_name(net):
                 continue
@@ -239,7 +299,7 @@ def net_table(board, profile):
         power_pins, driven = {}, {}
         for pad in board.pads:
             kind = pad.pin_type.split("+")[0]
-            if kind in ("power_in", "power_out") and pad.net:
+            if kind in ("power_in", "power_out") and pad.net and not is_ground(pad.pin_name):
                 power_pins[pad.net] = power_pins.get(pad.net, 0) + 1
                 if kind == "power_out":
                     driven[pad.net] = True
@@ -286,7 +346,7 @@ def net_table(board, profile):
             if "mains" in declared:
                 info.mains = bool(declared["mains"])
         return table
-    return board.cached("net_table", build)
+    return board.cached_for(profile, "net_table", build)
 
 
 def grounds(board, profile):

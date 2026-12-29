@@ -7,8 +7,22 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from . import engine, kicad_file, report
+from . import altium_file, altium_project, engine, kicad_file, report
 from . import profile as profile_module
+
+BOARD_FILES = (".kicad_pcb", ".kicad_pro", ".pcbdoc", ".prjpcb")
+
+
+def load_board(path, variant=None):
+    """Read a board of either program: .kicad_pcb or .kicad_pro, .PcbDoc or .PrjPcb."""
+    path = Path(path)
+    if altium_file.is_altium_board(path) or altium_project.is_project(path):
+        return altium_project.load(path, variant)
+    if path.suffix.lower() not in BOARD_FILES:
+        raise kicad_file.BoardReadError(f"{path.name} is not a board this program reads ({', '.join(BOARD_FILES)}). `pi-pcb import` converts EAGLE, PADS and others with KiCad.")
+    if variant:
+        raise kicad_file.BoardReadError("Only Altium projects have variants here; KiCad marks parts as not placed in the board itself.")
+    return kicad_file.load_board(path)
 
 
 def load_profile(board, given=None):
@@ -20,7 +34,7 @@ def load_profile(board, given=None):
 
 
 def review_file(path, profile_path=None, only=None, progress=None):
-    board = kicad_file.load_board(path)
+    board = load_board(path)
     return engine.run(board, load_profile(board, profile_path), only, progress)
 
 
@@ -80,14 +94,16 @@ def import_board(source, target, cli=None):
     return Path(target)
 
 
-def write_outputs(review, html=None, json_path=None, markdown=None, language=None):
+def write_outputs(review, html=None, json_path=None, markdown=None, language=None, altium=None):
     """Write the reports that were asked for; returns the paths written."""
     language = language or review.profile.language
     written = []
-    for path, text in ((html, lambda: report.page(review)), (json_path, lambda: report.to_json(review)), (markdown, lambda: report.to_markdown(review, language))):
+    page = str(Path(html).resolve()) if html else ""
+    for path, text, encoding in ((html, lambda: report.page(review), "utf-8"), (json_path, lambda: report.to_json(review), "utf-8"),
+                                 (markdown, lambda: report.to_markdown(review, language), "utf-8"), (altium, lambda: report.to_altium(review, page), "ascii")):
         if path:
             path = Path(path)
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text(), encoding="utf-8")
+            path.write_bytes(text().encode(encoding))
             written.append(path)
     return written

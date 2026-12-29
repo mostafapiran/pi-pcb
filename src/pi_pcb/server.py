@@ -133,8 +133,7 @@ class ReviewServer:
         return 0
 
 
-def serve_file(path, profile_path=None, open_browser=True):
-    board = kicad_file.load_board(path)
-    server = ReviewServer(lambda: kicad_file.load_board(path), session.load_profile(board, profile_path))
+def serve_file(path, profile, open_browser=True, variant=None):
+    server = ReviewServer(lambda: session.load_board(path, variant), profile)
     server.run_review()
     return server.serve(open_browser)

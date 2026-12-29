@@ -31,7 +31,7 @@ import schema_check  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PLACEHOLDER = "CHANGE-ME"
-STAMP = (2026, 1, 1, 0, 0, 0)               # one date for every entry, so the same sources give the same archive
+STAMP = (2026, 1, 1, 0, 0, 0)               # one date for every entry; see zip_bytes
 TEXT = (".py", ".json", ".txt", ".html", ".css", ".js", ".md")
 
 
@@ -71,18 +71,24 @@ def dumped(data):
     return (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
+def content(path):
+    """A file as it goes into the archive: texts with LF line ends, whatever the checkout made of them."""
+    data = path.read_bytes()
+    return data.replace(b"\r\n", b"\n") if path.suffix in TEXT or path.name == "LICENSE" else data
+
+
 def plugin_files(settings):
     """{path inside plugins/: bytes}"""
     files = {"plugin.json": dumped(plugin_manifest(settings)),
              "requirements.txt": ("\n".join(settings["requirements"]) + "\n").encode("utf-8"),
-             "LICENSE": (ROOT / "LICENSE").read_bytes()}
+             "LICENSE": content(ROOT / "LICENSE")}
     for path in sorted((ROOT / "plugin").rglob("*")):
         if path.is_file() and "__pycache__" not in path.parts:
-            files[path.relative_to(ROOT / "plugin").as_posix()] = path.read_bytes()
+            files[path.relative_to(ROOT / "plugin").as_posix()] = content(path)
     source = ROOT / "src" / "pi_pcb"
     for path in sorted(source.rglob("*")):
         if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
-            files["pi_pcb/" + path.relative_to(source).as_posix()] = path.read_bytes()
+            files["pi_pcb/" + path.relative_to(source).as_posix()] = content(path)
     return files
 
 
@@ -169,17 +175,24 @@ def problems(settings, files, release):
 
 # ---- output ---------------------------------------------------------------------------------------
 
-def write_archive(files, target):
+def zip_bytes(files):
+    """A zip file that comes out the same, byte for byte, on every computer: anybody can rebuild a release and compare
+    its SHA-256. Compression would depend on the zlib of the computer, so the files are only stored."""
     buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_STORED) as archive:
         for name in sorted(files):
             entry = zipfile.ZipInfo(name, STAMP)
-            entry.compress_type = zipfile.ZIP_DEFLATED
+            entry.create_system = 3                     # Python would write down the present system
             entry.external_attr = 0o644 << 16
             archive.writestr(entry, files[name])
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(buffer.getvalue())
     return buffer.getvalue()
+
+
+def write_archive(files, target):
+    data = zip_bytes(files)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+    return data
 
 
 def write_folder(files, folder, force):
@@ -216,7 +229,7 @@ def main(argv=None):
     archive = write_archive(files, Path(args.output) / name)
     entry = dict(package_metadata(settings, number)["versions"][0])
     entry.update(download_url=settings["download_url"].format(version=number, archive=name), download_sha256=hashlib.sha256(archive).hexdigest(),
-                 download_size=len(archive), install_size=sum(len(data) for path, data in files.items() if path.startswith("plugins/")))
+                 download_size=len(archive), install_size=sum(len(data) for data in files.values()))      # KiCad's validator adds up every file of the zip
     repository = package_metadata(settings, number)
     repository["versions"] = [entry]
     repository_path = Path(args.output) / f"pi-pcb-{number}-metadata.json"

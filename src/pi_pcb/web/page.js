@@ -1,4 +1,4 @@
-// The page of a Pi PCB review. DATA holds the review; DATA.live is set while a session with KiCad runs.
+// The page of a Pi PCB review. DATA holds the review; DATA.live is set while a program answers the page, DATA.live.kicad when that is KiCad.
 const TEXT = {
   en: {
     findings: "Findings", makers: "Manufacturers", numbers: "Numbers", facts: "Facts", all: "All", language: "فارسی", why: "Why", fix: "Fix", basis: "Basis",
@@ -9,8 +9,8 @@ const TEXT = {
     net: "Net", current: "Current (A)", voltage: "Voltage (V)", rerun: "Review again", download: "Download pi-pcb.json", save: "Save beside the board", auto: "closest in the list",
     ratsnest: "Routing", open: "Open connections", crossings: "Crossings of the open connections", placement: "Crossings if all signals ran straight", detour: "Track length over the shortest tree",
     vias: "Vias", detours: "Longest detours", length: "Length", shortest: "Shortest", ratio: "Ratio", buses: "Buses", spread: "Length spread", inversions: "Order inversions", hint: "Drag to move, wheel to zoom, double click to fit",
-    more: "more not listed", waived: "accepted", working: "Working…", lost: "The session with KiCad has ended. Run the plugin again to use this button.", marked: "Markers added to KiCad's design rules window: ",
-    selected: "Selected in KiCad: ", nothing: "KiCad did not find these items any more. Review again after edits.", saved: "Saved: ", layers: "copper layers", peak: "Densest spot", outside: "of one layer",
+    more: "more not listed", waived: "accepted", working: "Working…", lost: "The program behind this page has ended. Start the review again to use this button.", marked: "Markers added to KiCad's design rules window: ",
+    selected: "Selected in KiCad: ", nothing: "KiCad did not find these items any more. Review again after edits.", saved: "Saved: ", fromFile: "The review reads the board file. Save the board in your PCB program before you review it again.", layers: "copper layers", peak: "Densest spot", outside: "of one layer",
   },
   fa: {
     findings: "یافته‌ها", makers: "سازنده‌ها", numbers: "اعداد", facts: "اطلاعات برد", all: "همه", language: "English", why: "علت", fix: "اصلاح", basis: "مبنا",
@@ -21,8 +21,8 @@ const TEXT = {
     net: "نت", current: "جریان (A)", voltage: "ولتاژ (V)", rerun: "بررسی دوباره", download: "دریافت pi-pcb.json", save: "ذخیره کنار برد", auto: "نزدیک‌ترین سازندهٔ فهرست",
     ratsnest: "مسیرکشی", open: "اتصال‌های باز", crossings: "تقاطع اتصال‌های باز", placement: "تقاطع‌ها اگر همهٔ سیگنال‌ها مستقیم بودند", detour: "طول ترک نسبت به کوتاه‌ترین درخت",
     vias: "ویا", detours: "بلندترین مسیرهای اضافه", length: "طول", shortest: "کوتاه‌ترین", ratio: "نسبت", buses: "گذرگاه‌ها", spread: "پراکندگی طول", inversions: "جابه‌جایی ترتیب", hint: "کشیدن برای جابه‌جایی، چرخ ماوس برای بزرگ‌نمایی، دوبار کلیک برای نمای کامل",
-    more: "مورد دیگر فهرست نشده", waived: "پذیرفته‌شده", working: "در حال انجام…", lost: "نشست KiCad تمام شده است. برای این دکمه پلاگین را دوباره اجرا کنید.", marked: "نشانگر اضافه‌شده به پنجرهٔ DRC در KiCad: ",
-    selected: "انتخاب‌شده در KiCad: ", nothing: "KiCad این اجزا را پیدا نکرد. پس از ویرایش، بررسی را تکرار کنید.", saved: "ذخیره شد: ", layers: "لایهٔ مسی", peak: "شلوغ‌ترین نقطه", outside: "از یک لایه",
+    more: "مورد دیگر فهرست نشده", waived: "پذیرفته‌شده", working: "در حال انجام…", lost: "برنامهٔ پشت این صفحه بسته شده است. برای استفاده از این دکمه بررسی را از نو اجرا کنید.", marked: "نشانگر اضافه‌شده به پنجرهٔ DRC در KiCad: ",
+    selected: "انتخاب‌شده در KiCad: ", nothing: "KiCad این اجزا را پیدا نکرد. پس از ویرایش، بررسی را تکرار کنید.", saved: "ذخیره شد: ", fromFile: "بررسی از روی فایل برد انجام می‌شود. پیش از بررسی دوباره، برد را در نرم‌افزار طراحی ذخیره کنید.", layers: "لایهٔ مسی", peak: "شلوغ‌ترین نقطه", outside: "از یک لایه",
   },
 };
 const COLORS = { "F.Cu": "#d9574f", "B.Cu": "#5b93d6" };
@@ -45,7 +45,7 @@ function make(tag, options = {}, ...children) {
   return node;
 }
 // Latin runs ("Board Setup", "zone GND B.Cu", "(154.3, 90.3)", "(H1، J2)") keep their own direction inside Persian sentences.
-const LATIN = /\([^()\u0600-\u060b\u060d-\u06ff\u200c]*[0-9A-Za-z][^()\u0600-\u060b\u060d-\u06ff\u200c]*\)|[A-Za-z+/~][^\u0600-\u06ff\u200c]*/g;
+const LATIN = /\([^()\u0600-\u060b\u060d-\u06ff\u200c]*[0-9A-Za-z][^()\u0600-\u060b\u060d-\u06ff\u200c]*\)|[A-Za-z+/~][^\u0600-\u06ff\u200c]*|[<>]\d[\d.]*/g;
 function sentence(text) {
   if (state.language !== "fa") return [text];
   const parts = [];
@@ -99,6 +99,9 @@ function renderHeader() {
   if (counts.open) parts.push(make("span", { class: "open" }, make("i", { class: "dot" }), ` ${both(words.status.open)} ${counts.open}`));
   $("verdict").replaceChildren(...parts);
   $("language").textContent = t("language");
+  $("again").textContent = t("rerun");
+  $("again").hidden = !DATA.live;
+  $("again").title = DATA.live && !DATA.live.kicad ? t("fromFile") : "";
   $("mark").textContent = t("mark");
   $("mark").hidden = !(DATA.live && DATA.live.kicad);
   $("hint").textContent = t("hint");
@@ -140,6 +143,7 @@ function renderFindings() {
     nodes.push(box);
   }
   if (!sorted.length) nodes.push(make("p", { class: "text" }, t("none")));
+  for (const remark of DATA.review.remarks || []) nodes.splice(1, 0, make("p", { class: "text" }, sentence(both(remark))));
   const quiet = checks.filter((entry) => !findings.some((finding) => finding.check === entry.id));
   nodes.push(make("h2", {}, t("quiet")), make("table", {}, make("tbody", {}, quiet.map((entry) => make("tr", {},
     make("td", { class: entry.status === "pass" ? "good" : "open" }, make("i", { class: "dot" })),
@@ -167,7 +171,7 @@ function advice(definition, finding) {
       source.url ? make("a", { href: source.url, target: "_blank", rel: "noopener" }, source.document) : source.document,
       source.edition ? `, ${source.edition}` : "", source.locator ? ` · ${source.locator}` : ""))));
   }
-  if (definition.rules.length) box.append(make("p", {}, make("b", {}, `${t("rules")}: `), make("bdi", { dir: "ltr" }, definition.rules.join(", "))));
+  if (DATA.library && definition.rules.length) box.append(make("p", {}, make("b", {}, `${t("rules")}: `), make("bdi", { dir: "ltr" }, definition.rules.join(", "))));
   return box;
 }
 async function selectInEditor(finding) {
@@ -234,7 +238,7 @@ function renderFacts() {
   });
   const choose = make("select", { "aria-label": t("maker"), onchange: (event) => { if (event.target.value) facts.fab = event.target.value; else delete facts.fab; } },
     make("option", { value: "" }, t("auto")), Object.entries(DATA.fabs).map(([key, fab]) => make("option", { value: key, selected: facts.fab === key }, fab.name)));
-  const nodes = [make("p", { class: "text" }, t("factsText")), make("label", {}, `${t("maker")}: `, choose), make("h2", {}, t("net")),
+  const nodes = [make("p", { class: "text" }, t("factsText"), DATA.live && !DATA.live.kicad ? ` ${t("fromFile")}` : ""), make("label", {}, `${t("maker")}: `, choose), make("h2", {}, t("net")),
     make("table", {}, make("thead", {}, make("tr", {}, [t("net"), t("current"), t("voltage")].map((name) => make("th", {}, name)))),
       make("tbody", {}, DATA.review.supplies.map((row) => make("tr", {}, make("td", {}, make("bdi", { dir: "ltr" }, row.net)), make("td", {}, field(row.net, "current")), make("td", {}, field(row.net, "voltage", row.voltage))))))];
   const buttons = make("div", { class: "row" });
@@ -245,6 +249,7 @@ function renderFacts() {
   return nodes;
 }
 async function rerun() {
+  if (!facts) startFacts();
   notice(t("working"));
   try {
     const answer = await ask("/review", { profile: profileToSend() });
@@ -314,7 +319,7 @@ function prepareDrawing() {
   shapes.common = { edges, rings, holes };
   $("layers").replaceChildren(...Object.keys(DATA.drawing.layers).map((layer) => make("label", {}, make("input", {
     type: "checkbox", checked: !state.hidden.has(layer), onchange: (event) => { event.target.checked ? state.hidden.delete(layer) : state.hidden.add(layer); draw(); },
-  }), make("i", { style: `background:${colorOf(layer)}` }), layer)));
+  }), make("i", { style: `background:${colorOf(layer)}` }), (DATA.drawing.titles || {})[layer] || layer)));
 }
 function fit(bounds = DATA.drawing.bounds, margin = 0.06) {
   const width = canvas.clientWidth, height = canvas.clientHeight;
@@ -354,7 +359,10 @@ function paint() {
   if (view.scale * 1000 > 9) {
     pen.fillStyle = "#e9efe9"; pen.textAlign = "center"; pen.textBaseline = "middle";
     pen.font = `${11 / view.scale}px "Segoe UI", sans-serif`;
-    for (const [name, x, y] of DATA.drawing.parts) pen.fillText(name, x, y);
+    for (const [name, x, y, , box] of DATA.drawing.parts) {
+      const room = Math.max(box[2] - box[0], box[3] - box[1]) * view.scale;
+      if (room > 6 * name.length) pen.fillText(name, x, y);          // a name wider than its part only covers the neighbours
+    }
   }
   if (state.current) {
     pen.strokeStyle = "#ffe14d"; pen.fillStyle = "rgba(255, 225, 77, .18)"; pen.lineWidth = 2.2 / view.scale;
@@ -387,6 +395,7 @@ canvas.addEventListener("keydown", (event) => {
 new ResizeObserver(() => { if (!state.current) fit(); draw(); }).observe(canvas);
 
 $("language").addEventListener("click", () => { state.language = state.language === "fa" ? "en" : "fa"; render(); });
+$("again").addEventListener("click", rerun);
 $("mark").addEventListener("click", async () => {
   try { notice(t("marked") + (await ask("/mark", {})).markers); } catch (error) { notice(error.message, true); }
 });

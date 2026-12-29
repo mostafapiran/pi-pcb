@@ -1,5 +1,5 @@
 (version 1)
-# Written by Pi PCB 0.1.0 for demo. Read before use; later rules win over earlier ones.
+# Written by Pi PCB 0.2.0 for demo. Read before use; later rules win over earlier ones.
 
 # IPC-2221C table 6-1 for 60 V; not under the net class (0.2 mm)
 (rule "Pi PCB 60 V +60V outer"

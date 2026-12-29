@@ -47,8 +47,12 @@ def board_from_text(text, project_text=None, source=""):
         root = sexpr.parse(text)
     except sexpr.SexprError as error:
         raise BoardReadError(f"The board file is damaged: {error}") from error
-    board = _Reader(root, source).read()
+    reader = _Reader(root, source)
+    board = reader.read()
     _apply_project(board, project_text)
+    for via in reader.undrilled:
+        own, default = board.class_of(via.net).via_drill, board.net_classes["Default"].via_drill
+        via.drill = own or default or via.diameter / 2          # half the diameter is what KiCad starts with
     return board
 
 
@@ -59,6 +63,7 @@ class _Reader:
         self.numbered = {node[1]: node[2] for node in sexpr.children(root, "net")
                          if len(node) >= 3 and type(node[2]) is str}
         self.copper = []
+        self.undrilled = []
 
     # ---- helpers ------------------------------------------------------------------------------
 
@@ -196,10 +201,12 @@ class _Reader:
             if kind != "micro" and len(names) == len(self.copper):
                 kind = "through"
         size = sexpr.number(node, "size")
-        drill = sexpr.number(node, "drill", 0.0)
-        self.board.vias.append(Via(
-            at[0], at[1], size if size is not None else drill, drill, names, self.net_name(node), self.uuid_of(node),
-            kind, sexpr.flag(node, "filling"), sexpr.flag(node, "capping")))
+        drill = sexpr.number(node, "drill")
+        via = Via(at[0], at[1], size if size is not None else drill or 0.0, drill or 0.0, names, self.net_name(node), self.uuid_of(node),
+                  kind, sexpr.flag(node, "filling"), sexpr.flag(node, "capping"))
+        self.board.vias.append(via)
+        if drill is None:                               # KiCad leaves the drill out when the net class decides it
+            self.undrilled.append(via)
 
     def read_graphic(self, node):
         layer = sexpr.value(node, "layer", "") or ""
@@ -327,7 +334,7 @@ class _Reader:
         footprint.courtyard = geometry.bounds_of(courtyard) if courtyard else None
         footprint.body = geometry.bounds_of(body) if body else None
         for pad in footprint.pads:
-            pad.reference = footprint.reference
+            pad.reference, pad.part = footprint.reference, footprint
         for item, path, layer in copper:        # it has no net of its own: it takes that of the pads it touches
             nets = {pad.net for pad in footprint.pads if pad.net and layer in pad.layers
                     and any(pad.distance_to_segment(a, b)[0] <= 0.01 for a, b in zip(path, path[1:]))}
@@ -407,7 +414,7 @@ def _apply_project(board, project_text):
     """Net classes and constraints from the .kicad_pro."""
     board.net_classes = {"Default": NetClass("Default")}
     if not project_text:
-        board.warnings.append("no-project")
+        board.warnings.append("no-project-file")
         return
     try:
         project = json.loads(project_text)

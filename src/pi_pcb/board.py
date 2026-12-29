@@ -66,13 +66,14 @@ class Pad:
     drill_offset: Point = (0.0, 0.0)
     corner_ratio: float = 0.25
     pin_name: str = ""
-    pin_type: str = ""
+    pin_type: str = ""              # KiCad's names: power_in, passive, ...; "+no_connect" and "+by_name" (read from the pin's name) may follow
     fab_property: str = ""          # pad_prop_heatsink, pad_prop_castellated, ...
     zone_connect: Optional[int] = None  # 0 none, 1 thermal relief, 2 solid, 3 thermal for plated holes
     mask_margin: Optional[float] = None
     clearance: Optional[float] = None
     outline: List[Point] = field(default_factory=list)          # one polygon around all of its copper
     pieces: List[List[Point]] = field(default_factory=list)     # the exact shapes of a custom pad
+    part: Optional["Footprint"] = field(default=None, repr=False, compare=False)       # the footprint it belongs to
 
     @property
     def shapes(self):
@@ -142,6 +143,7 @@ class Footprint:
     keepouts: List[List[Point]] = field(default_factory=list)
     zone_connect: Optional[int] = None
     dnp: bool = False
+    source_id: str = ""             # the part's identity in the schematic, where the board keeps one
 
     @property
     def is_smd(self):
@@ -279,6 +281,10 @@ class Board:
     has_project: bool = False
     mask_margin: float = 0.0
     warnings: List[str] = field(default_factory=list)
+    editor: str = "kicad"           # the program the board was drawn in: kicad | altium
+    origin: Point = (0.0, 0.0)      # where the zero of these coordinates lies in that program's own, in mm
+    project: str = ""               # the project file its schematics were read from, for a board that has them apart
+    declared_pairs: List[Tuple[str, str, str]] = field(default_factory=list)     # (name, positive net, negative net)
 
     _cache: Dict[str, object] = field(default_factory=dict, repr=False, compare=False)
 
@@ -287,6 +293,13 @@ class Board:
         if key not in self._cache:
             self._cache[key] = build()
         return self._cache[key]
+
+    def cached_for(self, profile, key, build):
+        """The same for something that also depends on the profile: worked out anew when the board is reviewed with another one."""
+        held = self._cache.get(key)
+        if held is None or held[0] is not profile:
+            held = self._cache[key] = (profile, build())
+        return held[1]
 
     # ---- layers -------------------------------------------------------------------------------
 
@@ -305,6 +318,17 @@ class Board:
 
     def is_outer(self, layer):
         return layer in ("F.Cu", "B.Cu")
+
+    def layer_title(self, layer):
+        """What the designer's own program calls a layer."""
+        if self.editor == "kicad":
+            return layer
+        titles = self.cached("layer_titles", lambda: {item.name: item.user_name for item in self.layers if item.user_name})
+        return titles.get(layer, layer)
+
+    def shown_at(self, x, y):
+        """A position as the designer's own program shows it: Altium counts Y upwards."""
+        return (x, y) if self.editor == "kicad" else (x, -y)
 
     def copper_thickness(self, layer):
         """Finished copper in mm: from the stackup, else 35 um."""
@@ -415,8 +439,10 @@ class Board:
 
     # ---- filled copper ------------------------------------------------------------------------
 
-    def fill_of(self, layer, nets=None, key=None):
+    def fill_of(self, layer, nets=None):
         """The filled zone copper of a layer, optionally of some nets only, as a point index."""
+        nets = None if nets is None else frozenset(nets)
+
         def build():
             fill = geometry.RowFill(0.1)
             for zone in self.zones:
@@ -426,7 +452,7 @@ class Board:
                     if piece.layer == layer:
                         fill.add(piece.points)
             return fill
-        return self.cached(f"fill:{layer}:{key if nets is not None else 'all'}", build)
+        return self.cached(("fill", layer, nets), build)
 
     @property
     def has_unfilled_zones(self):
