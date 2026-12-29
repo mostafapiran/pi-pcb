@@ -17,7 +17,7 @@ jobs:
         include:
           - {os: windows-latest, python: "3.9"}
           - {os: windows-latest, python: "3.13"}
-          - {os: ubuntu-latest, python: "3.9"}
+          - {os: ubuntu-24.04, python: "3.9"}
           - {os: ubuntu-latest, python: "3.11"}
           - {os: ubuntu-latest, python: "3.14"}
           - {os: macos-latest, python: "3.13"}
@@ -47,5 +47,5 @@ jobs:
       - name: Package
         run: python tools/build_package.py --release
       - name: Examples are up to date
-        if: matrix.os == 'ubuntu-latest'
+        if: runner.os == 'Linux'
         run: python examples/make_examples.py && git diff --exit-code -- examples

@@ -2,6 +2,8 @@
 import contextlib
 import io
 import math
+import os
+import subprocess
 import unittest
 from dataclasses import replace
 
@@ -366,7 +368,7 @@ class MessagesPanel(unittest.TestCase):
             with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
                 self.assertEqual(cli.main(["review", str(path), "--quiet", "--altium", str(folder / "out" / "messages.txt"), "--html", str(folder / "out" / "review.html")]), 0)
             head, lines = self.read((folder / "out" / "messages.txt").read_bytes().decode("ascii"))
-            self.assertEqual(report.read_out(head[4]), str((folder / "out" / "review.html").resolve()))
+            self.assertEqual(report.read_out(head[4]), os.path.abspath(folder / "out" / "review.html"))
             self.assertTrue(lines)
 
 
@@ -451,6 +453,25 @@ class Projects(unittest.TestCase):
             self.assertEqual({footprint.reference for footprint in board.footprints if footprint.dnp}, {"C1"})
             with self.assertRaisesRegex(kicad_file.BoardReadError, "Lite"):
                 session.load_board(project_file, "Pro")
+
+    def test_a_path_stays_as_it_was_given(self):
+        """A mapped drive or a linked folder must not turn into its target: the script in Altium compares the names."""
+        with Folder() as folder:
+            self.make(folder / "real")
+            link = folder / "link"
+            if os.name == "nt":
+                subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(folder / "real")], check=True, capture_output=True)
+            else:
+                link.symlink_to(folder / "real", target_is_directory=True)
+            try:
+                board = session.load_board(link / "pcb" / "main.PcbDoc")
+                self.assertEqual(board.path, os.path.abspath(link / "pcb" / "main.PcbDoc"))
+                self.assertEqual(board.warnings, [])                            # its project is found all the same
+            finally:
+                if os.name == "nt":
+                    os.rmdir(link)                                              # the junction, not what it points to
+                else:
+                    link.unlink()
 
     def test_what_a_project_may_lack(self):
         with Folder() as folder:

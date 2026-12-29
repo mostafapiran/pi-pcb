@@ -178,7 +178,7 @@ IPC-2152, IPC-4761 and IEC 60950-1 are referenced although no longer maintained 
   1.52 A at 10 °C); the ECSS-Q-ST-70-12C annex D example (1 A at 5 °C) is reproduced.
 - The impedance solver against exact formulas (within 0.8 %) and an independent finite-difference
   solution of the same cross-sections (within 2 %).
-- 131 automated tests (`tests/`) with KiCad's Python 3.11.5 and Python 3.9, 3.10, 3.13 and 3.14.
+- 132 automated tests (`tests/`) with KiCad's Python 3.11.5 and Python 3.9, 3.10, 3.13 and 3.14.
 - The package: plugin.json and metadata.json validated against the schemas KiCad 10 ships, and the entry
   for KiCad's repository with that repository's own validator.
 - In KiCad 10.0.8 on Windows: KiCad built the plugin's environment from requirements.txt

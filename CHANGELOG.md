@@ -25,6 +25,7 @@ Better
 - A review of one board with two profiles no longer mixes them up, and the same board gives the same findings with the same
   keys every time.
 - `--only PWR` selects a whole group, as the README said, and `serve` minds `--lang` and `--fab`.
+- A board on a mapped drive or in a linked folder keeps the path its user knows.
 
 Package
 
