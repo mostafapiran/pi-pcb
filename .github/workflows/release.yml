@@ -1,0 +1,64 @@
+# Push a tag v<version> to publish a release. tools/build_package.py makes the same archive on every computer, so
+# anybody can rebuild it and compare the SHA-256.
+#
+# The second job puts the version into pcm/, which KiCad reads. It needs addresses that everybody can open, so it is
+# left out while the repository is private; run this workflow by hand for the tag once the repository is public.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: A published release to put into pcm/, for example v0.2.0
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  GH_TOKEN: ${{ github.token }}
+  KICAD_SCHEMAS: build/schemas
+
+jobs:
+  release:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: The tag names the version
+        run: test "$TAG" = "v$(python -c 'import sys; sys.path.insert(0, "src"); import pi_pcb; print(pi_pcb.__version__)')"
+      - run: python tools/schema_check.py --download build/schemas
+      - run: python -m unittest discover -s tests
+      - run: python tools/build_package.py --release
+      - name: Publish
+        run: |
+          python tools/release_notes.py "$TAG" > build/notes.md
+          gh release create "$TAG" dist/pi-pcb-*-kicad.zip dist/pi-pcb-*-metadata.json --title "Pi PCB ${TAG#v}" --notes-file build/notes.md
+
+  pcm:
+    needs: release
+    if: ${{ !failure() && !cancelled() && !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python tools/schema_check.py --download build/schemas
+      - run: gh release download "$TAG" --pattern "*-metadata.json" --dir dist
+      - run: python tools/build_repository.py --verify --metadata dist/pi-pcb-*-metadata.json
+      - name: Commit pcm/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pcm
+          git diff --cached --quiet || git commit -m "pcm: Pi PCB ${TAG#v}"
+          git push

@@ -1,0 +1,40 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, python: "3.9"}
+          - {os: windows-latest, python: "3.13"}
+          - {os: ubuntu-latest, python: "3.9"}
+          - {os: ubuntu-latest, python: "3.11"}
+          - {os: ubuntu-latest, python: "3.14"}
+          - {os: macos-latest, python: "3.13"}
+    runs-on: ${{ matrix.os }}
+    env:
+      KICAD_SCHEMAS: build/schemas
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: KiCad's schemas
+        run: python tools/schema_check.py --download build/schemas
+      - name: Tests
+        run: python -m unittest discover -s tests -v
+      - name: Package
+        run: python tools/build_package.py --release
+      - name: Examples are up to date
+        if: matrix.os == 'ubuntu-latest'
+        run: python examples/make_examples.py && git diff --exit-code -- examples
