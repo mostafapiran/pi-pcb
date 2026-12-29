@@ -1,0 +1,17 @@
+# Downloaded material without a licence, and copyrighted standards: keep it on this computer
+/sources/
+/*.zip
+/database/pcb_knowledge.sqlite
+/database/*.building
+/database/export/
+
+# Made by the tools
+/build/
+/dist/
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+
+# Reviews written beside test boards
+pi-pcb.json.bak

@@ -1,0 +1,11 @@
+{
+  "schema": "pi-pcb/profile/1",
+  "note": "A 5 V rail for 1.6 A with a 0.3 mm neck and a single via.",
+  "fab": "jlcpcb-2layer",
+  "nets": {
+    "+5V": {
+      "current": 1.6,
+      "voltage": 5
+    }
+  }
+}

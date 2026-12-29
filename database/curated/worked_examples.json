@@ -1,0 +1,552 @@
+{
+ "schema": "pi-pcb/worked-examples/1",
+ "about": "Numerical examples stated in rules of the PCB-Design-Rules collection, computed again from the physics. 'expression' is plain arithmetic in the listed unit. A deviation up to 10 % is rounding ('about').",
+ "examples": [
+  {
+   "rule": "J02",
+   "case": "Pull-up lower bound: (3.3 V - 0.4 V) / 3 mA",
+   "stated": 0.967,
+   "unit": "kΩ",
+   "expression": "(3.3 - 0.4) / 3e-3 / 1e3"
+  },
+  {
+   "rule": "J02",
+   "case": "Pull-up upper bound: 300 ns / (0.8473 x 200 pF)",
+   "stated": 1.77,
+   "unit": "kΩ",
+   "expression": "300e-9 / (0.8473 * 200e-12) / 1e3"
+  },
+  {
+   "rule": "J06",
+   "case": "RC rise 30 % to 70 %: ln(0.7 / 0.3)",
+   "stated": 0.8473,
+   "unit": "",
+   "expression": "log(0.7 / 0.3)"
+  },
+  {
+   "rule": "S01",
+   "case": "Bandwidth of a single pole: ln(9) / (2 pi)",
+   "stated": 0.35,
+   "unit": "",
+   "expression": "log(9) / (2 * pi)"
+  },
+  {
+   "rule": "A10",
+   "case": "Burden voltage: 100 A / 2500 x 12.98 ohm",
+   "stated": 0.5192,
+   "unit": "V",
+   "expression": "100 / 2500 * 12.98"
+  },
+  {
+   "rule": "C02",
+   "case": "Crystal gm_crit = 4 ESR (2 pi f)^2 (C0 + CL)^2; 8 MHz, 80 ohm, 7 pF and 10 pF",
+   "stated": 0.23,
+   "unit": "mA/V",
+   "expression": "4 * 80 * (2 * pi * 8e6) ** 2 * (17e-12) ** 2 * 1e3"
+  },
+  {
+   "rule": "P41",
+   "case": "Energy per period at 3 V",
+   "stated": 71.976,
+   "unit": "µJ",
+   "expression": "23.992e-6 * 3 * 1e6"
+  },
+  {
+   "rule": "QB04",
+   "case": "Leakage of 100 pF at 264 V, 60 Hz",
+   "stated": 10,
+   "unit": "µA",
+   "expression": "2 * pi * 60 * 100e-12 * 264 * 1e6"
+  },
+  {
+   "rule": "QE09",
+   "case": "Reactance of a 20 nH pigtail at 100 MHz",
+   "stated": 12,
+   "unit": "Ω",
+   "expression": "2 * pi * 100e6 * 20e-9"
+  },
+  {
+   "rule": "QF06",
+   "case": "Gate pull-down: 100 kohm x 10 µA",
+   "stated": 1,
+   "unit": "V",
+   "expression": "100e3 * 10e-6"
+  },
+  {
+   "rule": "QI11",
+   "case": "Source 1 kohm against pull 100 kohm",
+   "stated": 1,
+   "unit": "%",
+   "expression": "1 / 101 * 100"
+  },
+  {
+   "rule": "QJ02",
+   "case": "Copper from 20 to 105 °C, 0.39 %/K",
+   "stated": 33,
+   "unit": "%",
+   "expression": "0.39 * 85"
+  },
+  {
+   "rule": "QJ09",
+   "case": "1 µH, 10 A in 1 µs",
+   "stated": 10,
+   "unit": "V",
+   "expression": "1e-6 * 10 / 1e-6"
+  },
+  {
+   "rule": "QJ10",
+   "case": "Current share of 4 mohm beside 6 mohm",
+   "stated": 60,
+   "unit": "%",
+   "expression": "6 / 10 * 100"
+  },
+  {
+   "rule": "QL11",
+   "case": "1 Mohm x 10 nA",
+   "stated": 10,
+   "unit": "mV",
+   "expression": "1e6 * 10e-9 * 1e3"
+  },
+  {
+   "rule": "QN02",
+   "case": "Air density at 5.5 km, standard atmosphere",
+   "stated": 57,
+   "unit": "%",
+   "expression": "(1 - 0.0065 * 5500 / 288.15) ** 4.2559 * 100"
+  },
+  {
+   "rule": "QN07",
+   "case": "Radiated power, 0.01 m², emissivity 0.85, 330 K to 273 K",
+   "stated": 3,
+   "unit": "W",
+   "expression": "0.85 * 5.670e-8 * 0.01 * (330 ** 4 - 273 ** 4)"
+  },
+  {
+   "rule": "QN14",
+   "case": "Heat through a 0.2 mm copper wire over 10 mm",
+   "stated": 1.3,
+   "unit": "mW/K",
+   "expression": "400 * pi * 0.1e-3 ** 2 / 10e-3 * 1e3"
+  },
+  {
+   "rule": "QO02",
+   "case": "50 g at 20 g",
+   "stated": 10,
+   "unit": "N",
+   "expression": "0.05 * 20 * 9.80665"
+  },
+  {
+   "rule": "QO06",
+   "case": "Displacement at 20 g and 100 Hz",
+   "stated": 0.5,
+   "unit": "mm",
+   "expression": "20 * 9.80665 / (2 * pi * 100) ** 2 * 1e3"
+  },
+  {
+   "rule": "QR04",
+   "case": "20 mA through 250 ohm",
+   "stated": 100,
+   "unit": "mW",
+   "expression": "0.02 ** 2 * 250 * 1e3"
+  },
+  {
+   "rule": "QR08",
+   "case": "10 mA x 50 mohm",
+   "stated": 0.5,
+   "unit": "mV",
+   "expression": "0.01 * 0.05 * 1e3"
+  },
+  {
+   "rule": "QR13",
+   "case": "25 ppm/K over 40 K",
+   "stated": 0.1,
+   "unit": "%",
+   "expression": "25e-6 * 40 * 100"
+  },
+  {
+   "rule": "QR14",
+   "case": "One step of 16 bits over 2.5 V",
+   "stated": 38,
+   "unit": "µV",
+   "expression": "2.5 / 65536 * 1e6"
+  },
+  {
+   "rule": "QS03",
+   "case": "Reservoir for 10 mA, 2 ms, 0.5 V droop",
+   "stated": 40,
+   "unit": "µF",
+   "expression": "0.01 * 2e-3 / 0.5 * 1e6"
+  },
+  {
+   "rule": "QU07",
+   "case": "5 % mismatch at 1 µs time constant, crossing at ln 2",
+   "stated": 35,
+   "unit": "ns",
+   "expression": "0.05 * 1e-6 * log(2) * 1e9"
+  },
+  {
+   "rule": "QV07",
+   "case": "Delay of a 25 mm stub at an effective permittivity of 4",
+   "stated": 0.17,
+   "unit": "ns",
+   "expression": "25e-3 * 2 / 2.998e8 * 1e9"
+  },
+  {
+   "rule": "QV08",
+   "case": "First null of a 30 mm stub, effective permittivity 3.2",
+   "stated": 1.4,
+   "unit": "GHz",
+   "expression": "2.998e8 / (4 * 30e-3 * sqrt(3.2)) / 1e9"
+  },
+  {
+   "rule": "QW11",
+   "case": "Tuning fork crystal at -40 °C",
+   "stated": -143,
+   "unit": "ppm",
+   "expression": "-0.034 * 65 ** 2"
+  },
+  {
+   "rule": "QX10",
+   "case": "300 mA x 100 mohm",
+   "stated": 30,
+   "unit": "mV",
+   "expression": "0.3 * 0.1 * 1e3"
+  },
+  {
+   "rule": "QZ04",
+   "case": "LoRa sensitivity SF12: -174 + 10 log(125 kHz) + 6 - 20",
+   "stated": -137,
+   "unit": "dBm",
+   "expression": "-174 + 10 * log10(125e3) + 6 - 20"
+  },
+  {
+   "rule": "QZ04",
+   "case": "LoRa sensitivity SF7: -174 + 10 log(125 kHz) + 6 - 7.5",
+   "stated": -124.5,
+   "unit": "dBm",
+   "expression": "-174 + 10 * log10(125e3) + 6 - 7.5"
+  },
+  {
+   "rule": "QZ09",
+   "case": "Silence after 1.32 s at 1 % duty",
+   "stated": 131,
+   "unit": "s",
+   "expression": "1.32 * 99"
+  },
+  {
+   "rule": "QZ10",
+   "case": "Quarter wave at 868 MHz",
+   "stated": 86,
+   "unit": "mm",
+   "expression": "2.998e8 / 868e6 / 4 * 1e3"
+  },
+  {
+   "rule": "YA03",
+   "case": "Resistance of a 0.3 mm via, 25 µm copper, 1.6 mm",
+   "stated": 1,
+   "unit": "mΩ",
+   "expression": "1.724e-8 * 1.6e-3 / (pi * 0.325e-3 * 25e-6) * 1e3"
+  },
+  {
+   "rule": "YA03",
+   "case": "Inductance of a 0.3 mm via, 1.6 mm",
+   "stated": 1.3,
+   "unit": "nH",
+   "expression": "0.2 * 1.6 * (log(4 * 1.6 / 0.3) + 1)"
+  },
+  {
+   "rule": "YA10",
+   "case": "Bulk for 2 A, 577 µs, 300 mV",
+   "stated": 3.8,
+   "unit": "mF",
+   "expression": "2 * 577e-6 / 0.3 * 1e3"
+  },
+  {
+   "rule": "YB07",
+   "case": "Rise 10 % to 90 %: 2.2 x 20 kohm x 50 pF",
+   "stated": 2.2,
+   "unit": "µs",
+   "expression": "2.2 * 20e3 * 50e-12 * 1e6"
+  },
+  {
+   "rule": "YB07",
+   "case": "Rise 10 % to 90 %: 2.2 x 10 kohm x 30 pF",
+   "stated": 0.66,
+   "unit": "µs",
+   "expression": "2.2 * 10e3 * 30e-12 * 1e6"
+  },
+  {
+   "rule": "YC05",
+   "case": "1 µA at 3 V out of 5 µW",
+   "stated": 60,
+   "unit": "%",
+   "expression": "1e-6 * 3 / 5e-6 * 100"
+  },
+  {
+   "rule": "YC07",
+   "case": "Energy of 100 mF from 5.0 V to 2.2 V",
+   "stated": 1.0,
+   "unit": "J",
+   "expression": "0.5 * 0.1 * (5.0 ** 2 - 2.2 ** 2)"
+  },
+  {
+   "rule": "YI04",
+   "case": "10 mV at 1 MHz through 1 pF",
+   "stated": 63,
+   "unit": "nA",
+   "expression": "2 * pi * 1e6 * 1e-12 * 0.01 * 1e9"
+  },
+  {
+   "rule": "YI07",
+   "case": "Dark current doubling every 9 K, 25 to 85 °C",
+   "stated": 100,
+   "unit": "nA",
+   "expression": "2 ** (60 / 9)"
+  },
+  {
+   "rule": "YM02",
+   "case": "50 MHz/V x 1 mV",
+   "stated": 50,
+   "unit": "kHz",
+   "expression": "50e6 * 1e-3 / 1e3"
+  },
+  {
+   "rule": "YP07",
+   "case": "Inductance of a 0.3 mm via, 0.5 mm",
+   "stated": 0.3,
+   "unit": "nH",
+   "expression": "0.2 * 0.5 * (log(4 * 0.5 / 0.3) + 1)"
+  },
+  {
+   "rule": "YP07",
+   "case": "Reactance of 0.3 nH at 5 GHz",
+   "stated": 9,
+   "unit": "Ω",
+   "expression": "2 * pi * 5e9 * 0.3e-9"
+  },
+  {
+   "rule": "YS07",
+   "case": "Image rejection with 0.1 dB and 1 degree",
+   "stated": 39.6,
+   "unit": "dB",
+   "expression": "10 * log10((1 + 2 * 10 ** (0.1 / 20) * cos(radians(1)) + 10 ** (0.1 / 10)) / (1 - 2 * 10 ** (0.1 / 20) * cos(radians(1)) + 10 ** (0.1 / 10)))"
+  },
+  {
+   "rule": "YS07",
+   "case": "Image rejection with 0.5 dB and 1 degree",
+   "stated": 30.4,
+   "unit": "dB",
+   "expression": "10 * log10((1 + 2 * 10 ** (0.5 / 20) * cos(radians(1)) + 10 ** (0.5 / 10)) / (1 - 2 * 10 ** (0.5 / 20) * cos(radians(1)) + 10 ** (0.5 / 10)))"
+  },
+  {
+   "rule": "YT05",
+   "case": "Quarter wave at 6 GHz, effective permittivity 3",
+   "stated": 7.2,
+   "unit": "mm",
+   "expression": "2.998e8 / (4 * 6e9 * sqrt(3)) * 1e3"
+  },
+  {
+   "rule": "YU04",
+   "case": "Half wave at 76.5 GHz",
+   "stated": 1.96,
+   "unit": "mm",
+   "expression": "2.998e8 / 76.5e9 / 2 * 1e3"
+  },
+  {
+   "rule": "YU07",
+   "case": "Half-wave radome, permittivity 2.8, 76.5 GHz",
+   "stated": 1.17,
+   "unit": "mm",
+   "expression": "2.998e8 / 76.5e9 / 2 / sqrt(2.8) * 1e3"
+  },
+  {
+   "rule": "YV05",
+   "case": "Phase of 1 ps at 28 GHz",
+   "stated": 10,
+   "unit": "°",
+   "expression": "360 * 28e9 * 1e-12"
+  },
+  {
+   "rule": "YW12",
+   "case": "Corner frequency after a 30 % drop",
+   "stated": 20,
+   "unit": "%",
+   "expression": "(1 / sqrt(0.7) - 1) * 100"
+  },
+  {
+   "rule": "YY06",
+   "case": "Noise of 150 ohm in 20 kHz at 290 K, relative to 0.775 V",
+   "stated": -131,
+   "unit": "dBu",
+   "expression": "20 * log10(sqrt(4 * 1.380649e-23 * 290 * 150 * 20e3) / 0.7746)"
+  },
+  {
+   "rule": "YY07",
+   "case": "Corner of 1 µF into 10 kohm",
+   "stated": 16,
+   "unit": "Hz",
+   "expression": "1 / (2 * pi * 10e3 * 1e-6)"
+  },
+  {
+   "rule": "ZA10",
+   "case": "1 V into 32 ohm",
+   "stated": 31,
+   "unit": "mW",
+   "expression": "1 / 32 * 1e3"
+  },
+  {
+   "rule": "ZB06",
+   "case": "10 ohm imbalance against 10 kohm",
+   "stated": 60,
+   "unit": "dB",
+   "expression": "20 * log10(10e3 / 10)"
+  },
+  {
+   "rule": "ZB10",
+   "case": "Pickup of 1 µT, 50 Hz, 0.1 m²",
+   "stated": 31,
+   "unit": "µV",
+   "expression": "2 * pi * 50 * 1e-6 * 0.1 * 1e6"
+  },
+  {
+   "rule": "ZE08",
+   "case": "Copper section for 500 A, 0.1 s, k = 143",
+   "stated": 1.1,
+   "unit": "mm²",
+   "expression": "500 * sqrt(0.1) / 143"
+  },
+  {
+   "rule": "ZI04",
+   "case": "100 µm, 2 W/(m K), 1 cm²",
+   "stated": 0.5,
+   "unit": "K/W",
+   "expression": "100e-6 / (2 * 1e-4)"
+  },
+  {
+   "rule": "ZI04",
+   "case": "100 µm, 2 W/(m K), 4 mm²",
+   "stated": 12.5,
+   "unit": "K/W",
+   "expression": "100e-6 / (2 * 4e-6)"
+  },
+  {
+   "rule": "ZI05",
+   "case": "100 µm, 1 W/(m K), 1 cm²",
+   "stated": 1,
+   "unit": "K/W",
+   "expression": "100e-6 / (1 * 1e-4)"
+  },
+  {
+   "rule": "ZI10",
+   "case": "Mismatch 23 against 6.5 ppm/K, 3 mm, 100 K",
+   "stated": 5,
+   "unit": "µm",
+   "expression": "(23 - 6.5) * 1e-6 * 3e-3 * 100 * 1e6"
+  },
+  {
+   "rule": "ZJ02",
+   "case": "Etch factor 3 on 105 µm copper, both sides",
+   "stated": 70,
+   "unit": "µm",
+   "expression": "105 / 3 * 2"
+  },
+  {
+   "rule": "ZJ07",
+   "case": "Track width at 35 µm with the section of a 0.3 mm via, 25 µm wall",
+   "stated": 0.7,
+   "unit": "mm",
+   "expression": "pi * 0.325 * 0.025 / 0.035"
+  },
+  {
+   "rule": "ZJ14",
+   "case": "Four 1 mm spokes in 105 µm copper",
+   "stated": 0.42,
+   "unit": "mm²",
+   "expression": "4 * 1 * 0.105"
+  },
+  {
+   "rule": "ZK07",
+   "case": "AlN against copper, 20 mm, 150 K, from the centre",
+   "stated": 18,
+   "unit": "µm",
+   "expression": "(17 - 4.8) * 1e-6 * 10e-3 * 150 * 1e6"
+  },
+  {
+   "rule": "ZM04",
+   "case": "1.6 mm board at 10 % and ±0.10 mm depth",
+   "stated": 0.26,
+   "unit": "mm",
+   "expression": "0.16 + 0.10"
+  },
+  {
+   "rule": "ZM04",
+   "case": "1.6 mm board at 10 % and ±0.20 mm depth",
+   "stated": 0.36,
+   "unit": "mm",
+   "expression": "0.16 + 0.20"
+  },
+  {
+   "rule": "ZN06",
+   "case": "Resonance of a 1.5 mm stub, permittivity 4",
+   "stated": 25,
+   "unit": "GHz",
+   "expression": "2.998e8 / (4 * 1.5e-3 * 2) / 1e9"
+  },
+  {
+   "rule": "ZN06",
+   "case": "Resonance of a 0.25 mm stub, permittivity 4",
+   "stated": 150,
+   "unit": "GHz",
+   "expression": "2.998e8 / (4 * 0.25e-3 * 2) / 1e9"
+  },
+  {
+   "rule": "ZQ11",
+   "case": "Volume of a 0.3 mm hole in 1.6 mm",
+   "stated": 0.11,
+   "unit": "mm³",
+   "expression": "pi * 0.15 ** 2 * 1.6"
+  },
+  {
+   "rule": "ZR07",
+   "case": "Expansion of 1.6 mm to 260 °C, Tg 170 °C, 50 and 250 ppm/K",
+   "stated": 48,
+   "unit": "µm",
+   "expression": "1.6e3 * (50e-6 * (170 - 25) + 250e-6 * (260 - 170))"
+  },
+  {
+   "rule": "ZS02",
+   "case": "Stencil area ratio, 0.25 mm circle, 0.10 mm foil",
+   "stated": 0.63,
+   "unit": "",
+   "expression": "0.25 / (4 * 0.10)"
+  },
+  {
+   "rule": "ZS02",
+   "case": "Foil for an area ratio of 0.66",
+   "stated": 0.09,
+   "unit": "mm",
+   "expression": "0.25 / (4 * 0.66)"
+  },
+  {
+   "rule": "ZT14",
+   "case": "Thermal resistance of a 0.3 mm via, 25 µm copper, 1.6 mm",
+   "stated": 160,
+   "unit": "K/W",
+   "expression": "1.6e-3 / (390 * pi * 0.325e-3 * 25e-6)"
+  },
+  {
+   "rule": "ZT14",
+   "case": "Sixteen of them",
+   "stated": 10,
+   "unit": "K/W",
+   "expression": "1.6e-3 / (390 * pi * 0.325e-3 * 25e-6) / 16"
+  },
+  {
+   "rule": "ZX12",
+   "case": "Samples for 1 % escapes at 95 % confidence",
+   "stated": 299,
+   "unit": "",
+   "expression": "log(0.05) / log(0.99)"
+  }
+ ]
+}

@@ -1,0 +1,682 @@
+{
+ "schema": "pi-pcb/alignment/1",
+ "about": "Statements of the source collections compared with the standards they name. Texts are written for this project. 'read in the standard' means the clause was opened; 'public secondary source' means a public document that reproduces it.",
+ "checked_on": "2026-12-28",
+ "entries": [
+  {
+   "subject_kind": "rule",
+   "subject": "B06",
+   "standard": "ECSS-Q-ST-70-12",
+   "edition": "C Rev.1, 30 April 2025",
+   "clause": "7.4.2, 7.4.3, 7.3.5a; tables 7-3 and 7-4",
+   "requirement_ids": [
+    "ECSS-Q-ST-70-12_1200045",
+    "ECSS-Q-ST-70-12_1200050",
+    "ECSS-Q-ST-70-12_1200041"
+   ],
+   "topic": {
+    "en": "Outer track width and spacing, etching tolerance, via aspect ratio",
+    "fa": "عرض و فاصلهٔ ترک بیرونی، تلرانس اسیدکاری، نسبت عمق به قطر سوراخ"
+   },
+   "collection_says": "0.16 mm up to 70 µm copper, 0.24 mm for 70-95 µm, ±20 % etching, aspect ratio at most 7",
+   "standard_says": "160 µm (17-70 µm), 240 µm (70-95 µm) at normal pitch, ±20 %, aspect ratio <= 7",
+   "result": "agrees",
+   "access": "read in the standard",
+   "url": "",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "B05",
+   "standard": "ECSS-Q-ST-70-12",
+   "edition": "C Rev.1, 30 April 2025",
+   "clause": "14.3.1, table 14-1; 14.3.2c",
+   "requirement_ids": [
+    "ECSS-Q-ST-70-12_1200321",
+    "ECSS-Q-ST-70-12_1200508"
+   ],
+   "topic": {
+    "en": "Distance to the board edge, holes and mechanical parts; conveyor strip",
+    "fa": "فاصله تا لبه، سوراخ و قطعهٔ مکانیکی؛ نوار بدون قطعه"
+   },
+   "collection_says": "0.7 mm track to edge, 0.4 mm to an unplated hole, 1.0 mm to mechanical parts, 5 mm without components",
+   "standard_says": "A1 0.7 mm, A3 0.4 mm, A2 1.0 mm permitted and 2.0 mm recommended, strip should be >= 5 mm",
+   "result": "agrees",
+   "access": "read in the standard",
+   "url": "",
+   "note": {
+    "en": "The recommended 2.0 mm to mechanical parts is not mentioned in the rule.",
+    "fa": "عدد توصیه‌شدهٔ ۲٫۰ میلی‌متر برای قطعهٔ مکانیکی در متن قانون نیامده است."
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "D03",
+   "standard": "ECSS-Q-ST-70-12",
+   "edition": "C Rev.1, 30 April 2025",
+   "clause": "14.3.2, table 14-2",
+   "requirement_ids": [
+    "ECSS-Q-ST-70-12_1200325"
+   ],
+   "topic": {
+    "en": "Component leads and conductive bodies to their surroundings",
+    "fa": "فاصلهٔ پایه و بدنهٔ رسانای قطعه تا اطراف"
+   },
+   "collection_says": "0.5 mm permitted, 1.0 mm recommended",
+   "standard_says": "B3: 0.5 mm permitted, 1.0 mm recommended",
+   "result": "agrees",
+   "access": "read in the standard",
+   "url": "",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "P08",
+   "standard": "ECSS-Q-ST-70-12",
+   "edition": "C Rev.1, 30 April 2025",
+   "clause": "13.8.2, table 13-3",
+   "requirement_ids": [
+    "ECSS-Q-ST-70-12_1200265"
+   ],
+   "topic": {
+    "en": "Spacing from 31 to 500 V",
+    "fa": "فاصلهٔ عایقی از ۳۱ تا ۵۰۰ ولت"
+   },
+   "collection_says": "Outer uncoated 5 µm/V and 0.5 mm, outer coated 2 µm/V and 0.16 mm, inner 1 µm/V and 0.15 mm",
+   "standard_says": "The same three pairs, as manufactured; hole wall to hole wall 2 µm/V and 350 µm",
+   "result": "agrees",
+   "access": "read in the standard",
+   "url": "",
+   "note": {
+    "en": "As-manufactured values: add the etching tolerance for the drawn spacing. The Open Compute figures in the same rule were not checked.",
+    "fa": "این اعداد برای برد ساخته‌شده‌اند؛ برای فاصلهٔ ترسیمی باید تلرانس اسیدکاری اضافه شود. اعداد Open Compute همین قانون بررسی نشد."
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "P12",
+   "standard": "ECSS-Q-ST-70-12",
+   "edition": "C Rev.1, 30 April 2025",
+   "clause": "13.6.2a-b, 13.6.3a, c, f, g, 13.6.4.2a",
+   "requirement_ids": [
+    "ECSS-Q-ST-70-12_1200240",
+    "ECSS-Q-ST-70-12_1200467",
+    "ECSS-Q-ST-70-12_1200242",
+    "ECSS-Q-ST-70-12_1200244",
+    "ECSS-Q-ST-70-12_1200246",
+    "ECSS-Q-ST-70-12_1200247",
+    "ECSS-Q-ST-70-12_1200249"
+   ],
+   "topic": {
+    "en": "Current rating of tracks and vias",
+    "fa": "جریان مجاز ترک و ویا"
+   },
+   "collection_says": "IPC-2152, rise at most 10 °C and preferably 5 °C, external current reduced by 10 %, tracks under 25 mm apart count together, via rated as a track of equal section, board over 1.5 mm thick and 75 mm x 75 mm",
+   "standard_says": "The same seven provisions",
+   "result": "agrees",
+   "access": "read in the standard",
+   "url": "",
+   "note": {
+    "en": "Left out of the rule: a via that joins a copper plane may carry 5 times more (13.6.4.2c), and boards of 1.5-1.8 mm add 20 % to the rise (13.6.4.2b).",
+    "fa": "در قانون نیامده: ویای متصل به صفحهٔ مسی می‌تواند تا ۵ برابر جریان بگیرد (13.6.4.2c) و برای برد ۱٫۵ تا ۱٫۸ میلی‌متری ۲۰٪ به افزایش دما اضافه می‌شود (13.6.4.2b)."
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "X03",
+   "standard": "ECSS-Q-ST-70-12",
+   "edition": "C Rev.1, 30 April 2025",
+   "clause": "8.6.2a",
+   "requirement_ids": [
+    "ECSS-Q-ST-70-12_1200110"
+   ],
+   "topic": {
+    "en": "Static bend radius of flex",
+    "fa": "شعاع خم ثابت برد منعطف"
+   },
+   "collection_says": "At least 12 times the total thickness for two-sided flex, 50 µm laminate, 35 µm copper",
+   "standard_says": ">= 12 x total thickness for that construction, static use only",
+   "result": "agrees",
+   "access": "read in the standard",
+   "url": "",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "X04",
+   "standard": "ECSS-Q-ST-70-12",
+   "edition": "C Rev.1, 30 April 2025",
+   "clause": "8.6.2d, 9.5a, b, d",
+   "requirement_ids": [
+    "ECSS-Q-ST-70-12_1200113",
+    "ECSS-Q-ST-70-12_1200143",
+    "ECSS-Q-ST-70-12_1200144",
+    "ECSS-Q-ST-70-12_1200146"
+   ],
+   "topic": {
+    "en": "Keep-out around bends and the rigid-flex transition",
+    "fa": "حریم خم و مرز بخش صلب و منعطف"
+   },
+   "collection_says": "2 mm from terminations, 1.5 mm from the rigid edge, hole walls 2 mm inside, tracks straight for 1 mm on both sides",
+   "standard_says": "The same four distances",
+   "result": "agrees",
+   "access": "read in the standard",
+   "url": "",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "X07",
+   "standard": "ECSS-Q-ST-70-12",
+   "edition": "C Rev.1, 30 April 2025",
+   "clause": "9.4c, 9.4e, 9.6a",
+   "requirement_ids": [
+    "ECSS-Q-ST-70-12_1200141",
+    "ECSS-Q-ST-70-12_1200142",
+    "ECSS-Q-ST-70-12_1200147"
+   ],
+   "topic": {
+    "en": "Cover layer and pads at the rigid-flex interface",
+    "fa": "لایهٔ پوششی و پدها در مرز صلب و منعطف"
+   },
+   "collection_says": "Cover layer at least 1.5 mm into the rigid part, not over internal via pads; pads 0.6 mm larger than the drill",
+   "standard_says": "The same three provisions",
+   "result": "agrees",
+   "access": "read in the standard",
+   "url": "",
+   "note": {
+    "en": "9.6b allows smaller pads when the annular ring is shown and recorded for review.",
+    "fa": "بند 9.6b پد کوچک‌تر را در صورت اثبات حلقهٔ مسی و ثبت برای بازبینی مجاز می‌داند."
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "V02",
+   "standard": "ECSS-Q-ST-70-12",
+   "edition": "C Rev.1, 30 April 2025",
+   "clause": "11.4.2a, f, h",
+   "requirement_ids": [
+    "ECSS-Q-ST-70-12_1200194",
+    "ECSS-Q-ST-70-12_1200444",
+    "ECSS-Q-ST-70-12_1200559"
+   ],
+   "topic": {
+    "en": "Microvia aspect ratio and diameter",
+    "fa": "نسبت ابعاد و قطر میکروویا"
+   },
+   "collection_says": "(dielectric + foil) / drill at most 0.8; 0.175 mm recommended, 0.15 mm as reduced size",
+   "standard_says": "(td + tc) / d <= 0.8; should be >= 175 µm; reduced >= 150 µm",
+   "result": "agrees",
+   "access": "read in the standard",
+   "url": "",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "ZN05",
+   "standard": "ECSS-Q-ST-70-12",
+   "edition": "C Rev.1, 30 April 2025",
+   "clause": "12.9o",
+   "requirement_ids": [
+    "ECSS-Q-ST-70-12_1200586"
+   ],
+   "topic": {
+    "en": "Backdrill: designed stub",
+    "fa": "بک‌دریل: طول باقی‌ماندهٔ طراحی"
+   },
+   "collection_says": "At least 0.15 mm by design at ±0.1 mm depth tolerance",
+   "standard_says": ">= 150 µm at ±100 µm, >= 100 µm at ±50 µm",
+   "result": "agrees",
+   "access": "read in the standard",
+   "url": "",
+   "note": {
+    "en": "The second case, 100 µm with a ±50 µm depth tolerance, is not in the rule.",
+    "fa": "حالت دوم (۱۰۰ میکرون با تلرانس عمق ±۵۰ میکرون) در قانون نیامده است."
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "ZN07",
+   "standard": "ECSS-Q-ST-70-12",
+   "edition": "C Rev.1, 30 April 2025",
+   "clause": "12.9g, 12.9h",
+   "requirement_ids": [
+    "ECSS-Q-ST-70-12_1200578",
+    "ECSS-Q-ST-70-12_1200579"
+   ],
+   "topic": {
+    "en": "Backdrill: tool and plane clearance",
+    "fa": "بک‌دریل: قطر مته و حریم صفحه"
+   },
+   "collection_says": "Second drill 0.2-0.25 mm larger; anti-pad = via + 0.75 mm",
+   "standard_says": "Backdrill = via + 250 µm; clearance in planes = via + 750 µm",
+   "result": "agrees",
+   "access": "read in the standard",
+   "url": "",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "DR04",
+   "standard": "ECSS-Q-ST-30-11",
+   "edition": "C Rev.2, 23 June 2021",
+   "clause": "6.29.2, table 6-36",
+   "requirement_ids": [
+    "ECSS-Q-ST-30-11_0140135"
+   ],
+   "topic": {
+    "en": "Derating of field-effect transistors",
+    "fa": "کاهش بار ترانزیستور FET"
+   },
+   "collection_says": "80 % of drain voltage, 75 % of gate voltage and drain current, 65 % of power, junction 110 °C or 40 °C below the rating",
+   "standard_says": "The same ratios",
+   "result": "agrees, condition left out",
+   "access": "read in the standard",
+   "url": "",
+   "note": {
+    "en": "The table also asks for the single-event safe operating area when that is lower, and allows 125 °C under two conditions.",
+    "fa": "جدول، ناحیهٔ امن رویداد تک‌ذره‌ای را هم (اگر کمتر باشد) شرط می‌کند و با دو شرط ۱۲۵ درجه را مجاز می‌داند."
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "DR06",
+   "standard": "ECSS-Q-ST-30-11",
+   "edition": "C Rev.2, 23 June 2021",
+   "clause": "6.26.2.6, table 6-30",
+   "requirement_ids": [
+    "ECSS-Q-ST-30-11_0140123"
+   ],
+   "topic": {
+    "en": "Derating of chip resistors",
+    "fa": "کاهش بار مقاومت چیپ"
+   },
+   "collection_says": "80 % voltage; 50 % power up to 85 °C case, falling to zero at 125 °C",
+   "standard_says": "The same figures, case temperature",
+   "result": "agrees",
+   "access": "read in the standard",
+   "url": "",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "DR07",
+   "standard": "ECSS-Q-ST-30-11",
+   "edition": "C Rev.2, 23 June 2021",
+   "clause": "6.11.2, table 6-10",
+   "requirement_ids": [
+    "ECSS-Q-ST-30-11_0140051"
+   ],
+   "topic": {
+    "en": "Derating of connectors",
+    "fa": "کاهش بار کانکتور"
+   },
+   "collection_says": "50 % current; 75 % of rated voltage or 25 % of the withstand test, whichever is lower; 30 °C below the rating",
+   "standard_says": "The same figures",
+   "result": "agrees",
+   "access": "read in the standard",
+   "url": "",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "QK04",
+   "standard": "ECSS-Q-ST-60",
+   "edition": "C Rev.4, 30 April 2025",
+   "clause": "clauses 4, 5 and 6",
+   "requirement_ids": [],
+   "topic": {
+    "en": "Component classes",
+    "fa": "کلاس‌های قطعه"
+   },
+   "collection_says": "Classes 1 to 3",
+   "standard_says": "Class 1 in clause 4, class 2 in clause 5, class 3 in clause 6",
+   "result": "agrees",
+   "access": "read in the standard",
+   "url": "",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "QN10",
+   "standard": "ECSS-Q-ST-70-02",
+   "edition": "C",
+   "clause": "",
+   "requirement_ids": [],
+   "topic": {
+    "en": "Outgassing criteria",
+    "fa": "معیار گازدهی مواد"
+   },
+   "collection_says": "ECSS judges recovered mass loss instead of total mass loss",
+   "standard_says": "",
+   "result": "not checked",
+   "access": "not read",
+   "url": "",
+   "note": {
+    "en": "The document was not opened.",
+    "fa": "متن این سند باز نشد."
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "ZF04",
+   "standard": "IEC 60664-1",
+   "edition": "3.0, 2020",
+   "clause": "creepage measuring rules, dimension X",
+   "requirement_ids": [],
+   "topic": {
+    "en": "Smallest groove that counts for creepage",
+    "fa": "کمترین عرض شیار مؤثر در فاصلهٔ خزشی"
+   },
+   "collection_says": "0.25, 1.0 and 1.5 mm for pollution degree 1, 2 and 3; one third of the clearance for short clearances",
+   "standard_says": "The same; the exception applies to clearances under 3 mm",
+   "result": "agrees",
+   "access": "public secondary source",
+   "url": "https://law.resource.org/pub/in/bis/S05/is.15382.1.2003.pdf",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "ZC05",
+   "standard": "IEC 60664-1",
+   "edition": "3.0, 2020",
+   "clause": "rated impulse voltage table",
+   "requirement_ids": [],
+   "topic": {
+    "en": "Rated impulse voltage at 300 V line to neutral",
+    "fa": "ولتاژ ضربهٔ نامی در ۳۰۰ ولت فاز به نول"
+   },
+   "collection_says": "2.5 kV in category II, 4 kV in category III",
+   "standard_says": "2 500 V and 4 000 V",
+   "result": "agrees",
+   "access": "public secondary source",
+   "url": "https://law.resource.org/pub/in/bis/S05/is.15382.1.2003.pdf",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "ZC07",
+   "standard": "IEC 60664-1",
+   "edition": "3.0, 2020",
+   "clause": "altitude correction table",
+   "requirement_ids": [],
+   "topic": {
+    "en": "Clearance above 2000 m",
+    "fa": "فاصلهٔ هوایی بالاتر از ۲۰۰۰ متر"
+   },
+   "collection_says": "Factor 1.29 at 4000 m, 1.48 at 5000 m",
+   "standard_says": "1.14 at 3000 m, 1.29 at 4000 m, 1.48 at 5000 m",
+   "result": "agrees",
+   "access": "public secondary source",
+   "url": "https://law.resource.org/pub/in/bis/S05/is.15382.1.2003.pdf",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "QC01",
+   "standard": "IEC 60601-1",
+   "edition": "3rd edition",
+   "clause": "tables 6 and 12",
+   "requirement_ids": [],
+   "topic": {
+    "en": "Means of patient protection at 250 V",
+    "fa": "سطوح حفاظت بیمار در ۲۵۰ ولت"
+   },
+   "collection_says": "One MOPP 4 mm, 2.5 mm, 1500 V; two MOPP 8 mm, 5 mm, 4000 V",
+   "standard_says": "The same figures",
+   "result": "agrees",
+   "access": "public secondary source",
+   "url": "https://webstore.ansi.org/preview-pages/IEC/preview_iec60601-1%7Bed3.1%7Den.pdf",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "ZG07",
+   "standard": "NASA-STD-8739.1",
+   "edition": "B Change 2, October 2021",
+   "clause": "table 10-1",
+   "requirement_ids": [],
+   "topic": {
+    "en": "Conformal coating thickness",
+    "fa": "ضخامت پوشش محافظ"
+   },
+   "collection_says": "25-127 µm acrylic, urethane, epoxy; 51-203 µm silicone; 13-51 µm paraxylylene",
+   "standard_says": "The same ranges",
+   "result": "agrees",
+   "access": "public secondary source",
+   "url": "https://standards.nasa.gov/sites/default/files/standards/NASA/B/2/nasa-std-87391B-Change-2.pdf",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "ZP02",
+   "standard": "IPC-6012",
+   "edition": "F, September 2023",
+   "clause": "table 3-3",
+   "requirement_ids": [],
+   "topic": {
+    "en": "Hard gold and nickel on edge contacts",
+    "fa": "طلای سخت و نیکل روی کنتاکت لبه"
+   },
+   "collection_says": "0.8 µm gold for class 1 and 2, 1.25 µm for class 3, nickel 2.0-2.5 µm",
+   "standard_says": "0.8 and 1.25 µm; nickel 2.5 µm for class 2 and 3",
+   "result": "agrees",
+   "access": "public secondary source",
+   "url": "https://summitinterconnect.com/blog/article/what-is-new-in-ipc-6012-revision-f/",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "ZQ05",
+   "standard": "IPC-6012",
+   "edition": "F, September 2023",
+   "clause": "table 3-14",
+   "requirement_ids": [],
+   "topic": {
+    "en": "Dimple and bump of copper-filled microvias",
+    "fa": "فرورفتگی و برآمدگی میکروویای پرشده با مس"
+   },
+   "collection_says": "50 µm dimple, 25 µm for holes up to 0.15 mm, 25 µm bump",
+   "standard_says": "The same limits",
+   "result": "agrees",
+   "access": "public secondary source",
+   "url": "https://summitinterconnect.com/wp-content/uploads/2024/01/IPC-6012-Rev-F-Summit-Interconnect-9.pdf",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "YK02",
+   "standard": "ITU-T G.657",
+   "edition": "August 2024",
+   "clause": "category tables",
+   "requirement_ids": [],
+   "topic": {
+    "en": "Bend radii of single-mode fibre",
+    "fa": "شعاع خم فیبر تک‌مد"
+   },
+   "collection_says": "10 mm A1, 7.5 mm A2, 5 mm B3; G.652 tests 100 turns at 30 mm",
+   "standard_says": "The same radii and test",
+   "result": "agrees",
+   "access": "public secondary source",
+   "url": "https://www.itu.int/itu-t/recommendations/rec.aspx?id=16037&lang=en",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "YH04",
+   "standard": "ITU-T G.652",
+   "edition": "August 2024",
+   "clause": "table for G.652.D",
+   "requirement_ids": [],
+   "topic": {
+    "en": "Cable attenuation",
+    "fa": "افت کابل فیبر"
+   },
+   "collection_says": "0.40 dB/km at 1310-1625 nm, 0.30 dB/km at 1530-1565 nm",
+   "standard_says": "The same limits",
+   "result": "agrees",
+   "access": "public secondary source",
+   "url": "https://www.itu.int/epublications/publication/itu-t-g-652-2024-08-characteristics-of-a-single-mode-optical-fibre-and-cable",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "QR05",
+   "standard": "NAMUR NE 43",
+   "edition": "July 2021",
+   "clause": "",
+   "requirement_ids": [],
+   "topic": {
+    "en": "Current loop ranges",
+    "fa": "بازه‌های حلقهٔ جریان ۴ تا ۲۰ میلی‌آمپر"
+   },
+   "collection_says": "Valid 3.8-20.5 mA; fault at or below 3.6 mA and at or above 21 mA",
+   "standard_says": "The same ranges",
+   "result": "agrees",
+   "access": "public secondary source",
+   "url": "https://www.namur.net/en/publications/news-archive/ne-43-has-been-revised.html",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "QP04",
+   "standard": "IEC 61131-2",
+   "edition": "4.0, August 2017",
+   "clause": "digital input types",
+   "requirement_ids": [],
+   "topic": {
+    "en": "24 V digital input thresholds",
+    "fa": "آستانهٔ ورودی دیجیتال ۲۴ ولت"
+   },
+   "collection_says": "Type 1 on from 15 V, types 2 and 3 from 11 V",
+   "standard_says": "The same voltages in the 2003 edition and in manufacturer notes",
+   "result": "agrees",
+   "access": "public secondary source",
+   "url": "https://support.industry.siemens.com/dl/files/921/109477921/att_863631/v2/109477921_Compliance_IEC_61131-2_DI_module_en.pdf",
+   "note": {
+    "en": "Compared with the 2003 edition, not with edition 4.",
+    "fa": "مقایسه با ویرایش ۲۰۰۳ انجام شد، نه ویرایش ۴."
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "QF13",
+   "standard": "ISO 26262-5",
+   "edition": "2018",
+   "clause": "hardware architectural metrics",
+   "requirement_ids": [],
+   "topic": {
+    "en": "Hardware metrics for ASIL B, C and D",
+    "fa": "معیارهای سخت‌افزاری ASIL B و C و D"
+   },
+   "collection_says": "SPFM 90/97/99 %, LFM 60/80/90 %, PMHF 100/100/10 FIT",
+   "standard_says": "The same targets, given as guidance",
+   "result": "agrees",
+   "access": "public secondary source",
+   "url": "https://fusacert.com/en/iso-26262-hardware-metrics",
+   "note": {
+    "en": "",
+    "fa": ""
+   }
+  },
+  {
+   "subject_kind": "rule",
+   "subject": "B17",
+   "standard": "IPC-2221",
+   "edition": "and twelve other documents",
+   "clause": "IPC revision table, read 28 December 2026",
+   "requirement_ids": [],
+   "topic": {
+    "en": "Editions of the IPC documents a board order names",
+    "fa": "ویرایش جاری اسناد IPC"
+   },
+   "collection_says": "2221C, 2222B, 2223F, 6012F, A-600M, A-610J, J-STD-001J current; 2152, 2226A, 4761, 7351B no longer maintained; 7352 for land patterns",
+   "standard_says": "The same revisions and marks",
+   "result": "agrees",
+   "access": "public secondary source",
+   "url": "https://www.electronics.org/ipc-document-revision-table",
+   "note": {
+    "en": "A stored copy of the publisher's page was read.",
+    "fa": "نسخهٔ ذخیره‌شدهٔ صفحهٔ ناشر خوانده شد."
+   }
+  },
+  {
+   "subject_kind": "calculator",
+   "subject": "trace_width",
+   "standard": "IPC-2152",
+   "edition": "August 2009",
+   "clause": "ECSS-Q-ST-70-12C Rev.1 annex D.1.1",
+   "requirement_ids": [],
+   "topic": {
+    "en": "Track current for a temperature rise",
+    "fa": "جریان مجاز ترک برای افزایش دمای معین"
+   },
+   "collection_says": "Uses the chart fit of IPC-2221: 2 mm, 35 µm, 10 °C gives 3.95 A outside",
+   "standard_says": "The ECSS annex calls that fit superseded by IPC-2152; the IPC-2152 fit gives 3.11 A for the same track",
+   "result": "differs: superseded method",
+   "access": "read in the standard",
+   "url": "",
+   "note": {
+    "en": "The calculator says 'legacy' itself. It is 27 % optimistic outside and halves the current inside, which IPC-2152 does not. Pi PCB uses IPC-2152.",
+    "fa": "خود ماشین‌حساب هم آن را «قدیمی» می‌نامد. برای لایهٔ بیرونی ۲۷٪ خوش‌بینانه است و جریان لایهٔ داخلی را نصف می‌کند که IPC-2152 چنین نمی‌گوید. Pi PCB از IPC-2152 استفاده می‌کند."
+   }
+  }
+ ]
+}

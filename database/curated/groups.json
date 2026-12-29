@@ -1,0 +1,28 @@
+{
+ "schema": "pi-pcb/groups/1",
+ "groups": {
+  "Planning": "برنامه‌ریزی",
+  "Design": "طراحی مدار و قطعه",
+  "Layout": "چیدمان و مسیرکشی",
+  "Power": "توان و تغذیه",
+  "Interfaces": "رابط‌ها",
+  "Hardware": "سخت‌افزار",
+  "Release": "تولید فایل و تحویل",
+  "Analog": "آنالوگ",
+  "RF": "رادیوفرکانس",
+  "HighSpeed": "سیگنال سرعت‌بالا",
+  "Lifecycle": "چرخهٔ عمر",
+  "Verification": "آزمون و تأیید",
+  "Medical": "پزشکی",
+  "Automotive": "خودرو",
+  "Aerospace": "هوافضا",
+  "Industrial": "صنعتی",
+  "Wireless": "بی‌سیم",
+  "Optical": "نوری",
+  "Microwave": "مایکروویو",
+  "Audio": "صوتی",
+  "Insulation": "عایق‌بندی",
+  "Fabrication": "ساخت برد",
+  "Production": "مونتاژ و تولید"
+ }
+}

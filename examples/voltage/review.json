@@ -1,0 +1,1205 @@
+{
+ "schema": "pi-pcb/review/1",
+ "tool": {
+  "name": "Pi PCB",
+  "version": "0.1.0"
+ },
+ "made_at": "2026-12-29T10:33:03+00:00",
+ "seconds": 0.03,
+ "board": {
+  "name": "demo",
+  "source": "C:\\Users\\nima\\Desktop\\Pi_PCB\\examples\\voltage\\demo.kicad_pcb",
+  "file_version": "20241229",
+  "size_mm": [
+   60.0,
+   40.0
+  ],
+  "area_mm2": 2400.0,
+  "thickness_mm": 1.6,
+  "copper_layers": [
+   "F.Cu",
+   "B.Cu"
+  ],
+  "footprints": 6,
+  "pads": 12,
+  "tracks": 18,
+  "vias": 0,
+  "zones": 0,
+  "nets": 6,
+  "title": {
+   "title": "",
+   "date": "",
+   "rev": "",
+   "company": ""
+  },
+  "has_project": true
+ },
+ "verdict": "hold",
+ "counts": {
+  "safety": 0,
+  "error": 2,
+  "warning": 6,
+  "info": 2,
+  "open": 2,
+  "waived": 0
+ },
+ "manufacturer": {
+  "name": "JLCPCB, 1-2 layers",
+  "declared": true,
+  "source": "https://jlcpcb.com/capabilities/pcb-capabilities",
+  "read_on": "2026-12-28"
+ },
+ "manufacturer_fit": [
+  {
+   "key": "jlcpcb-2layer",
+   "name": "JLCPCB, 1-2 layers",
+   "source": "https://jlcpcb.com/capabilities/pcb-capabilities",
+   "read_on": "2026-12-28",
+   "problems": [],
+   "unknown": []
+  },
+  {
+   "key": "pcbway-standard",
+   "name": "PCBWay, standard PCB",
+   "source": "https://www.pcbway.com/capabilities.html",
+   "read_on": "2026-12-28",
+   "problems": [],
+   "unknown": []
+  },
+  {
+   "key": "oshpark-2layer",
+   "name": "OSH Park, 2 layers",
+   "source": "https://docs.oshpark.com/services/two-layer/",
+   "read_on": "2026-12-28",
+   "problems": [],
+   "unknown": []
+  },
+  {
+   "key": "eurocircuits-standard",
+   "name": "Eurocircuits, STANDARD pool",
+   "source": "https://www.eurocircuits.com/services/standard-pool/",
+   "read_on": "2026-12-28",
+   "problems": [],
+   "unknown": [
+    "FAB-05",
+    "FAB-08"
+   ]
+  }
+ ],
+ "profile": {
+  "file": "C:\\Users\\nima\\Desktop\\Pi_PCB\\examples\\voltage\\pi-pcb.json",
+  "temperature_rise_c": 10.0,
+  "current_model": "ipc-2152",
+  "nets": {
+   "AC_L": {
+    "voltage": 230,
+    "mains": true
+   },
+   "AC_N": {
+    "voltage": 230,
+    "mains": true
+   }
+  },
+  "unmatched_nets": []
+ },
+ "checks": [
+  {
+   "id": "CFG-01",
+   "category": "configuration",
+   "title": {
+    "en": "Board setup is looser than the manufacturer's limits",
+    "fa": "تنظیمات برد از توان سازنده آزادتر است"
+   },
+   "status": "pass",
+   "examined": 1,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "CFG-02",
+   "category": "configuration",
+   "title": {
+    "en": "Copper zones are not filled",
+    "fa": "زون‌های مسی پر نشده‌اند"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "CFG-03",
+   "category": "configuration",
+   "title": {
+    "en": "Board outline is missing or open",
+    "fa": "خط دور برد وجود ندارد یا بسته نیست"
+   },
+   "status": "pass",
+   "examined": 1,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "CFG-04",
+   "category": "configuration",
+   "title": {
+    "en": "Supply nets use the Default net class",
+    "fa": "نت‌های تغذیه در کلاس Default هستند"
+   },
+   "status": "fail",
+   "examined": 3,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "FAB-01",
+   "category": "fabrication",
+   "title": {
+    "en": "Track narrower than the manufacturer makes",
+    "fa": "ترک باریک‌تر از توان سازنده"
+   },
+   "status": "pass",
+   "examined": 18,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "FAB-02",
+   "category": "fabrication",
+   "title": {
+    "en": "Via smaller than the manufacturer makes",
+    "fa": "ویای کوچک‌تر از توان سازنده"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "FAB-03",
+   "category": "fabrication",
+   "title": {
+    "en": "Annular ring too narrow",
+    "fa": "حلقهٔ مسی دور سوراخ باریک است"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "FAB-04",
+   "category": "fabrication",
+   "title": {
+    "en": "Hole too deep for its diameter",
+    "fa": "سوراخ نسبت به ضخامت برد باریک است"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "FAB-05",
+   "category": "fabrication",
+   "title": {
+    "en": "Holes too close together",
+    "fa": "سوراخ‌ها بیش از حد به هم نزدیک‌اند"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "FAB-06",
+   "category": "fabrication",
+   "title": {
+    "en": "Copper too close to the board edge",
+    "fa": "مس بیش از حد به لبهٔ برد نزدیک است"
+   },
+   "status": "pass",
+   "examined": 30,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "FAB-07",
+   "category": "fabrication",
+   "title": {
+    "en": "Silkscreen text too small to read",
+    "fa": "نوشتهٔ چاپی ریزتر از حد خوانا"
+   },
+   "status": "pass",
+   "examined": 6,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "FAB-08",
+   "category": "fabrication",
+   "title": {
+    "en": "Solder mask between pads too narrow",
+    "fa": "نوار ماسک لحیم بین پدها باریک است"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "FAB-09",
+   "category": "fabrication",
+   "title": {
+    "en": "Open via in a solder pad",
+    "fa": "ویای باز داخل پد لحیم"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "FAB-10",
+   "category": "fabrication",
+   "title": {
+    "en": "Copper unevenly spread over the layers",
+    "fa": "توزیع مس بین لایه‌ها نامتوازن است"
+   },
+   "status": "pass",
+   "examined": 1,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "FAB-11",
+   "category": "fabrication",
+   "title": {
+    "en": "Tracks meet at a sharp angle",
+    "fa": "برخورد ترک‌ها با زاویهٔ تند"
+   },
+   "status": "pass",
+   "examined": 12,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "FAB-12",
+   "category": "fabrication",
+   "title": {
+    "en": "Small vias that cost extra",
+    "fa": "ویاهای ریز با هزینهٔ اضافه"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "FAB-13",
+   "category": "fabrication",
+   "title": {
+    "en": "Slot or unplated hole under the manufacturer's minimum",
+    "fa": "شیار یا سوراخ بدون آبکاری کوچک‌تر از حد سازنده"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "PWR-01",
+   "category": "power",
+   "title": {
+    "en": "Track too narrow for its current",
+    "fa": "ترک برای جریان عبوری باریک است"
+   },
+   "status": "open",
+   "examined": 3,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "PWR-02",
+   "category": "power",
+   "title": {
+    "en": "Too few vias where a supply changes layer",
+    "fa": "تعداد ویا در تغییر لایهٔ تغذیه کم است"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "PWR-03",
+   "category": "power",
+   "title": {
+    "en": "Decoupling capacitor far from its pin",
+    "fa": "خازن دکوپلینگ از پایهٔ تغذیه دور است"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "PWR-04",
+   "category": "power",
+   "title": {
+    "en": "Spacing too small for the voltage",
+    "fa": "فاصلهٔ مس برای این ولتاژ کم است"
+   },
+   "status": "fail",
+   "examined": 5,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "PWR-05",
+   "category": "power",
+   "title": {
+    "en": "Loop of a switching regulator is large",
+    "fa": "حلقهٔ رگولاتور سوئیچینگ بزرگ است"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "PWR-06",
+   "category": "power",
+   "title": {
+    "en": "Few thermal vias under a power pad",
+    "fa": "ویای حرارتی زیر پد کم است"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "SIG-01",
+   "category": "signal",
+   "title": {
+    "en": "Halves of a differential pair differ in length",
+    "fa": "دو نیمهٔ زوج تفاضلی هم‌طول نیستند"
+   },
+   "status": "fail",
+   "examined": 1,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "SIG-02",
+   "category": "signal",
+   "title": {
+    "en": "Differential pair runs apart",
+    "fa": "زوج تفاضلی از هم جدا می‌شود"
+   },
+   "status": "fail",
+   "examined": 1,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "SIG-03",
+   "category": "signal",
+   "title": {
+    "en": "Fast signal without a return path under it",
+    "fa": "سیگنال سریع بدون مسیر برگشت در زیر آن"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Not judged: the board has no poured plane to refer to (see EMC-02).",
+    "fa": "قضاوت نشد: برد صفحهٔ مرجعی ندارد (EMC-02 را ببینید)."
+   }
+  },
+  {
+   "id": "SIG-04",
+   "category": "signal",
+   "title": {
+    "en": "No ground via where a fast signal changes layer",
+    "fa": "نبود ویای زمین در محل تغییر لایهٔ سیگنال سریع"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Not judged: the board has no poured plane to refer to (see EMC-02).",
+    "fa": "قضاوت نشد: برد صفحهٔ مرجعی ندارد (EMC-02 را ببینید)."
+   }
+  },
+  {
+   "id": "SIG-05",
+   "category": "signal",
+   "title": {
+    "en": "Crystal placement",
+    "fa": "جانمایی کریستال"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "SIG-06",
+   "category": "signal",
+   "title": {
+    "en": "Fast signal runs close beside another",
+    "fa": "سیگنال سریع در مجاورت طولانی با سیگنال دیگر"
+   },
+   "status": "pass",
+   "examined": 2,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "EMC-01",
+   "category": "emc",
+   "title": {
+    "en": "Connector without surge protection nearby",
+    "fa": "کانکتور بدون محافظ در نزدیکی"
+   },
+   "status": "fail",
+   "examined": 2,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "EMC-02",
+   "category": "emc",
+   "title": {
+    "en": "No continuous ground plane",
+    "fa": "صفحهٔ زمین پیوسته وجود ندارد"
+   },
+   "status": "fail",
+   "examined": 2,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "EMC-03",
+   "category": "emc",
+   "title": {
+    "en": "Radio module's antenna is not free",
+    "fa": "آنتن ماژول رادیویی فضای آزاد ندارد"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "EMC-04",
+   "category": "emc",
+   "title": {
+    "en": "Ground layers tied by few vias",
+    "fa": "اتصال لایه‌های زمین با ویای کم"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "ASM-01",
+   "category": "assembly",
+   "title": {
+    "en": "Through-hole pads joined solidly to a plane",
+    "fa": "پد پایه‌دار بدون رلیف حرارتی به صفحه وصل است"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "ASM-02",
+   "category": "assembly",
+   "title": {
+    "en": "No fiducial marks for machine assembly",
+    "fa": "نبود فیدوشیال برای مونتاژ ماشینی"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "ASM-03",
+   "category": "assembly",
+   "title": {
+    "en": "Parts close to the board edge",
+    "fa": "قطعات نزدیک لبهٔ برد"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "ASM-04",
+   "category": "assembly",
+   "title": {
+    "en": "Small parts with uneven copper on their pads",
+    "fa": "قطعات ریز با مس نابرابر روی دو پد"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "ASM-05",
+   "category": "assembly",
+   "title": {
+    "en": "Supply nets without a test point",
+    "fa": "نت تغذیه بدون نقطهٔ تست"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "ASM-06",
+   "category": "assembly",
+   "title": {
+    "en": "Few parts on the second side",
+    "fa": "تعداد کمی قطعه در سمت دوم"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "ASM-07",
+   "category": "assembly",
+   "title": {
+    "en": "Copper under a screw head",
+    "fa": "مس زیر سر پیچ"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  },
+  {
+   "id": "ASM-08",
+   "category": "assembly",
+   "title": {
+    "en": "One value in several packages",
+    "fa": "یک مقدار در چند پکیج"
+   },
+   "status": "pass",
+   "examined": 4,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "RTE-01",
+   "category": "routing",
+   "title": {
+    "en": "Connections not routed yet",
+    "fa": "اتصال‌های مسیرکشی‌نشده"
+   },
+   "status": "pass",
+   "examined": 6,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "RTE-02",
+   "category": "routing",
+   "title": {
+    "en": "Track takes a long way round",
+    "fa": "ترک مسیر طولانی رفته است"
+   },
+   "status": "pass",
+   "examined": 2,
+   "hidden_findings": 0,
+   "note": null
+  },
+  {
+   "id": "RTE-03",
+   "category": "routing",
+   "title": {
+    "en": "Many vias on one short connection",
+    "fa": "ویای زیاد روی یک اتصال کوتاه"
+   },
+   "status": "na",
+   "examined": 0,
+   "hidden_findings": 0,
+   "note": {
+    "en": "Nothing on this board falls under this check.",
+    "fa": "چیزی در این برد مشمول این بررسی نیست."
+   }
+  }
+ ],
+ "findings": [
+  {
+   "key": "2325b19a00",
+   "check": "CFG-04",
+   "variant": "default",
+   "severity": "info",
+   "status": "fail",
+   "message": {
+    "en": "Supply nets in the Default class with 0.2 mm tracks: 3 (+60V, AC_L, AC_N).",
+    "fa": "3 نت تغذیه در کلاس Default با ترک 0.2 میلی‌متر است (+60V, AC_L, AC_N)."
+   },
+   "fix": {
+    "en": "Create a power class in Board Setup, Net Classes, and assign the supply nets to it.",
+    "fa": "در Board Setup بخش Net Classes یک کلاس تغذیه بسازید و نت‌های تغذیه را به آن بدهید."
+   },
+   "value": null,
+   "limit": null,
+   "unit": "mm",
+   "at": null,
+   "layer": "",
+   "objects": [],
+   "nets": [
+    "AC_N",
+    "AC_L",
+    "+60V"
+   ],
+   "items": [],
+   "places": [],
+   "waived": ""
+  },
+  {
+   "key": "996fbb144a",
+   "check": "PWR-01",
+   "variant": "unknown",
+   "severity": "info",
+   "status": "open",
+   "message": {
+    "en": "No current is declared for 3 of the supply nets, so their tracks cannot be judged. Narrowest track and what it carries at 10 C rise: +60V 0.3 mm (1.05 A), AC_L 0.3 mm (1.05 A), AC_N 0.3 mm (1.05 A).",
+    "fa": "جریان 3 نت تغذیه اعلام نشده و پهنای ترک آنها قابل قضاوت نیست. باریک‌ترین ترک و جریان مجاز آن با 10 درجه افزایش دما: +60V 0.3 mm (1.05 A), AC_L 0.3 mm (1.05 A), AC_N 0.3 mm (1.05 A)."
+   },
+   "fix": {
+    "en": "Widen the narrow piece, run it as a zone, or share the current between layers.",
+    "fa": "تکهٔ باریک را پهن‌تر کنید، آن را به صورت زون بکشید یا جریان را بین چند لایه تقسیم کنید."
+   },
+   "value": null,
+   "limit": null,
+   "unit": "mm",
+   "at": [
+    6.0,
+    10.0
+   ],
+   "layer": "",
+   "objects": [],
+   "nets": [
+    "+60V",
+    "AC_L",
+    "AC_N"
+   ],
+   "items": [
+    "58acbab5-0484-56d0-b94f-401c6b574f29",
+    "48e28df9-5111-53f3-993b-0ac98b76ad6b",
+    "ac7ab73d-7f27-5f48-986d-25201dccbbaf"
+   ],
+   "places": [
+    [
+     6.0,
+     10.0
+    ],
+    [
+     6.0,
+     30.0
+    ],
+    [
+     14.0,
+     30.0
+    ]
+   ],
+   "waived": ""
+  },
+  {
+   "key": "7d2f49fb9f",
+   "check": "PWR-04",
+   "variant": "mains_known",
+   "severity": "safety",
+   "status": "open",
+   "message": {
+    "en": "AC_L, AC_N are mains nets. The spacing here covers functional insulation only; basic and reinforced insulation follow the safety standard of the product and need a qualified person.",
+    "fa": "AC_L, AC_N نت برق شهر هستند. فاصله‌های این گزارش فقط عایق کارکردی را پوشش می‌دهد؛ عایق پایه و تقویت‌شده تابع استاندارد ایمنی محصول است و باید فرد صلاحیت‌دار تاییدش کند."
+   },
+   "fix": {
+    "en": "Give the net a class with the listed clearance, then reroute what the design rules check reports.",
+    "fa": "نت را در کلاسی با فاصلهٔ ذکرشده بگذارید و هر چه DRC گزارش می‌کند اصلاح کنید."
+   },
+   "value": null,
+   "limit": null,
+   "unit": "mm",
+   "at": [
+    6.0,
+    30.0
+   ],
+   "layer": "",
+   "objects": [],
+   "nets": [
+    "AC_L",
+    "AC_N"
+   ],
+   "items": [],
+   "places": [
+    [
+     6.0,
+     30.0
+    ],
+    [
+     14.0,
+     30.0
+    ]
+   ],
+   "waived": ""
+  },
+  {
+   "key": "a19a765dbf",
+   "check": "PWR-04",
+   "variant": "copper",
+   "severity": "error",
+   "status": "fail",
+   "message": {
+    "en": "AC_N and AC_L differ by up to 325 V but come within 0.5 mm of each other on F.Cu; IPC-2221C asks for 1.6 mm.",
+    "fa": "اختلاف ولتاژ AC_N و AC_L تا 325 ولت است ولی روی F.Cu تا 0.5 میلی‌متری هم رسیده‌اند؛ IPC-2221C فاصلهٔ 1.6 میلی‌متر می‌خواهد."
+   },
+   "fix": {
+    "en": "Give the net a class with the listed clearance, then reroute what the design rules check reports.",
+    "fa": "نت را در کلاسی با فاصلهٔ ذکرشده بگذارید و هر چه DRC گزارش می‌کند اصلاح کنید."
+   },
+   "value": 0.5,
+   "limit": 1.6,
+   "unit": "mm",
+   "at": [
+    14.0,
+    25.4
+   ],
+   "layer": "F.Cu",
+   "objects": [],
+   "nets": [
+    "AC_N",
+    "AC_L"
+   ],
+   "items": [
+    "ac7ab73d-7f27-5f48-986d-25201dccbbaf",
+    "60be4edd-a308-5617-8ae2-116bdff46556"
+   ],
+   "places": [
+    [
+     14.0,
+     25.4
+    ]
+   ],
+   "waived": ""
+  },
+  {
+   "key": "c5156801a6",
+   "check": "PWR-04",
+   "variant": "copper",
+   "severity": "error",
+   "status": "fail",
+   "message": {
+    "en": "+60V and GND differ by up to 60 V but come within 0.2 mm of each other on F.Cu; IPC-2221C asks for 0.3 mm.",
+    "fa": "اختلاف ولتاژ +60V و GND تا 60 ولت است ولی روی F.Cu تا 0.2 میلی‌متری هم رسیده‌اند؛ IPC-2221C فاصلهٔ 0.3 میلی‌متر می‌خواهد."
+   },
+   "fix": {
+    "en": "Give the net a class with the listed clearance, then reroute what the design rules check reports.",
+    "fa": "نت را در کلاسی با فاصلهٔ ذکرشده بگذارید و هر چه DRC گزارش می‌کند اصلاح کنید."
+   },
+   "value": 0.2,
+   "limit": 0.3,
+   "unit": "mm",
+   "at": [
+    14.0,
+    5.25
+   ],
+   "layer": "F.Cu",
+   "objects": [],
+   "nets": [
+    "+60V",
+    "GND"
+   ],
+   "items": [
+    "0bba0527-11f9-5409-91d4-11fc40c6d121",
+    "d094f417-add2-5b8e-82f5-e306bfad523e"
+   ],
+   "places": [
+    [
+     14.0,
+     5.25
+    ]
+   ],
+   "waived": ""
+  },
+  {
+   "key": "1812621fe2",
+   "check": "PWR-04",
+   "variant": "rule",
+   "severity": "warning",
+   "status": "fail",
+   "message": {
+    "en": "AC_N is at up to 325 V: IPC-2221C asks for 1.6 mm on external, permanent polymer coating (solder mask), the project rule lets 0.2 mm through.",
+    "fa": "ولتاژ AC_N تا 325 ولت است: IPC-2221C روی external, permanent polymer coating (solder mask) فاصلهٔ 1.6 میلی‌متر می‌خواهد ولی قاعدهٔ پروژه 0.2 میلی‌متر را مجاز می‌داند."
+   },
+   "fix": {
+    "en": "Give the net a class with the listed clearance, then reroute what the design rules check reports.",
+    "fa": "نت را در کلاسی با فاصلهٔ ذکرشده بگذارید و هر چه DRC گزارش می‌کند اصلاح کنید."
+   },
+   "value": 0.2,
+   "limit": 1.6,
+   "unit": "mm",
+   "at": [
+    14.0,
+    30.0
+   ],
+   "layer": "",
+   "objects": [],
+   "nets": [
+    "AC_N"
+   ],
+   "items": [],
+   "places": [
+    [
+     14.0,
+     30.0
+    ]
+   ],
+   "waived": ""
+  },
+  {
+   "key": "b38402bb62",
+   "check": "PWR-04",
+   "variant": "rule",
+   "severity": "warning",
+   "status": "fail",
+   "message": {
+    "en": "AC_L is at up to 325 V: IPC-2221C asks for 1.6 mm on external, permanent polymer coating (solder mask), the project rule lets 0.2 mm through.",
+    "fa": "ولتاژ AC_L تا 325 ولت است: IPC-2221C روی external, permanent polymer coating (solder mask) فاصلهٔ 1.6 میلی‌متر می‌خواهد ولی قاعدهٔ پروژه 0.2 میلی‌متر را مجاز می‌داند."
+   },
+   "fix": {
+    "en": "Give the net a class with the listed clearance, then reroute what the design rules check reports.",
+    "fa": "نت را در کلاسی با فاصلهٔ ذکرشده بگذارید و هر چه DRC گزارش می‌کند اصلاح کنید."
+   },
+   "value": 0.2,
+   "limit": 1.6,
+   "unit": "mm",
+   "at": [
+    6.0,
+    30.0
+   ],
+   "layer": "",
+   "objects": [],
+   "nets": [
+    "AC_L"
+   ],
+   "items": [],
+   "places": [
+    [
+     6.0,
+     30.0
+    ]
+   ],
+   "waived": ""
+  },
+  {
+   "key": "76af5ec6e4",
+   "check": "PWR-04",
+   "variant": "rule",
+   "severity": "warning",
+   "status": "fail",
+   "message": {
+    "en": "+60V is at up to 60 V: IPC-2221C asks for 0.3 mm on external, permanent polymer coating (solder mask), the project rule lets 0.2 mm through.",
+    "fa": "ولتاژ +60V تا 60 ولت است: IPC-2221C روی external, permanent polymer coating (solder mask) فاصلهٔ 0.3 میلی‌متر می‌خواهد ولی قاعدهٔ پروژه 0.2 میلی‌متر را مجاز می‌داند."
+   },
+   "fix": {
+    "en": "Give the net a class with the listed clearance, then reroute what the design rules check reports.",
+    "fa": "نت را در کلاسی با فاصلهٔ ذکرشده بگذارید و هر چه DRC گزارش می‌کند اصلاح کنید."
+   },
+   "value": 0.2,
+   "limit": 0.3,
+   "unit": "mm",
+   "at": [
+    6.0,
+    10.0
+   ],
+   "layer": "",
+   "objects": [],
+   "nets": [
+    "+60V"
+   ],
+   "items": [],
+   "places": [
+    [
+     6.0,
+     10.0
+    ]
+   ],
+   "waived": ""
+  },
+  {
+   "key": "95f1a0d5da",
+   "check": "SIG-01",
+   "variant": "skew",
+   "severity": "warning",
+   "status": "fail",
+   "message": {
+    "en": "USB_D+ / USB_D- (USB 2.0): /USB_D- is 6 mm longer than its partner, about 35.8 ps; keep it within 3.81 mm.",
+    "fa": "USB_D+ / USB_D- (USB 2.0): /USB_D- به اندازهٔ 6 میلی‌متر (حدود 35.8 پیکوثانیه) از نیمهٔ دیگر بلندتر است؛ حداکثر 3.81 میلی‌متر."
+   },
+   "fix": {
+    "en": "Lengthen the short half near the place where the difference arises.",
+    "fa": "نیمهٔ کوتاه‌تر را نزدیک همان جایی که اختلاف به وجود آمده بلندتر کنید."
+   },
+   "value": 6.0,
+   "limit": 3.81,
+   "unit": "mm",
+   "at": [
+    5.0,
+    16.0
+   ],
+   "layer": "",
+   "objects": [
+    "J1",
+    "U1"
+   ],
+   "nets": [
+    "/USB_D+",
+    "/USB_D-"
+   ],
+   "items": [
+    "6820cdde-2e7f-514f-ae14-044d0c40dd0c",
+    "01ed176d-62ae-5e40-8f60-214923b20aec",
+    "d39c182f-0150-5d0c-a321-62209ee2f65a",
+    "058e2162-3ef7-5ae0-ba73-6f96bc8fb17d",
+    "fcca67f6-af13-583f-a9a7-eef2b966d0fc"
+   ],
+   "places": [
+    [
+     5.0,
+     16.0
+    ]
+   ],
+   "waived": ""
+  },
+  {
+   "key": "dcecee00f2",
+   "check": "SIG-02",
+   "variant": "apart",
+   "severity": "info",
+   "status": "fail",
+   "message": {
+    "en": "USB_D+ / USB_D- (USB 2.0): 0% of its 40 mm runs side by side.",
+    "fa": "USB_D+ / USB_D- (USB 2.0): فقط 0٪ از 40 میلی‌متر طول آن کنار هم است."
+   },
+   "fix": {
+    "en": "Route the pair with KiCad's differential pair tool (key 6) and keep obstacles outside it.",
+    "fa": "زوج را با ابزار تفاضلی KiCad (کلید 6) مسیرکشی کنید و مانع را بین دو ترک نگذارید."
+   },
+   "value": 0,
+   "limit": 60,
+   "unit": "%",
+   "at": [
+    5.0,
+    15.0
+   ],
+   "layer": "",
+   "objects": [],
+   "nets": [
+    "/USB_D+",
+    "/USB_D-"
+   ],
+   "items": [
+    "80e3e745-102d-5af0-abb6-e0f0a8810b85",
+    "6820cdde-2e7f-514f-ae14-044d0c40dd0c",
+    "01ed176d-62ae-5e40-8f60-214923b20aec",
+    "d39c182f-0150-5d0c-a321-62209ee2f65a",
+    "058e2162-3ef7-5ae0-ba73-6f96bc8fb17d",
+    "fcca67f6-af13-583f-a9a7-eef2b966d0fc"
+   ],
+   "places": [
+    [
+     5.0,
+     15.0
+    ]
+   ],
+   "waived": ""
+  },
+  {
+   "key": "a9d4ea48bd",
+   "check": "EMC-01",
+   "variant": "missing",
+   "severity": "warning",
+   "status": "fail",
+   "message": {
+    "en": "J1: no protection part was recognised on /USB_D+, /USB_D-.",
+    "fa": "J1: روی /USB_D+, /USB_D- قطعهٔ محافظی شناسایی نشد."
+   },
+   "fix": {
+    "en": "Put a TVS or ESD array beside the connector, with a short way to ground.",
+    "fa": "TVS یا آرایهٔ ESD را کنار کانکتور و با مسیر کوتاه به زمین بگذارید."
+   },
+   "value": null,
+   "limit": null,
+   "unit": "mm",
+   "at": [
+    5.0,
+    15.0
+   ],
+   "layer": "",
+   "objects": [
+    "J1"
+   ],
+   "nets": [
+    "/USB_D+",
+    "/USB_D-"
+   ],
+   "items": [
+    "09c398ef-464e-5c38-a6fe-709b417a519b",
+    "16a73f63-7164-5c8f-ba78-720a8529a45c"
+   ],
+   "places": [
+    [
+     5.0,
+     15.0
+    ]
+   ],
+   "waived": ""
+  },
+  {
+   "key": "ebf972479b",
+   "check": "EMC-02",
+   "variant": "none",
+   "severity": "warning",
+   "status": "fail",
+   "message": {
+    "en": "There is no filled ground zone on any copper layer.",
+    "fa": "روی هیچ لایهٔ مسی زون زمین پرشده‌ای نیست."
+   },
+   "fix": {
+    "en": "Pour ground on one layer and keep long tracks off it.",
+    "fa": "یک لایه را به زمین اختصاص دهید و ترک بلند از آن رد نکنید."
+   },
+   "value": null,
+   "limit": null,
+   "unit": "mm",
+   "at": null,
+   "layer": "",
+   "objects": [],
+   "nets": [],
+   "items": [],
+   "places": [],
+   "waived": ""
+  }
+ ],
+ "supplies": [
+  {
+   "net": "+60V",
+   "voltage": 60.0,
+   "voltage_from": "name",
+   "current": null
+  },
+  {
+   "net": "AC_L",
+   "voltage": 230.0,
+   "voltage_from": "declared",
+   "current": null
+  },
+  {
+   "net": "AC_N",
+   "voltage": 230.0,
+   "voltage_from": "declared",
+   "current": null
+  }
+ ],
+ "critical_nets": [
+  {
+   "net": "/USB_D+",
+   "reason": "usb2"
+  },
+  {
+   "net": "/USB_D-",
+   "reason": "usb2"
+  }
+ ],
+ "limits_of_this_review": [
+  "It reads geometry and names. It does not simulate, does not read datasheets and does not replace KiCad's own design rules check.",
+  "Roles and voltages not declared in the profile are inferred from pin types and net names.",
+  "A passed check is a screening result, not proof of compliance with a standard."
+ ]
+}

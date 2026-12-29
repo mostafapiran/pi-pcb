@@ -1,0 +1,347 @@
+{
+ "schema": "pi-pcb/untangler/1",
+ "about": "What the Untangler project offers and which routing measures it proposes, described in this project's own words, with what Pi PCB does about each.",
+ "features": [
+  {
+   "id": "UT-F01",
+   "area": "editing",
+   "name": {
+    "en": "Elastic lines",
+    "fa": "خط کشسان"
+   },
+   "what": "A connection is a pad-to-pad line that stretches when a point or segment is dragged and is never broken or unrouted.",
+   "reference": "README: The idea; DESIGN: The idea",
+   "in_pi_pcb": "no",
+   "note": "Pi PCB reviews boards; it does not edit routes."
+  },
+  {
+   "id": "UT-F02",
+   "area": "editing",
+   "name": {
+    "en": "Sandbox of parts and nets",
+    "fa": "محیط آزمایشی قطعه و نت"
+   },
+   "what": "Only chosen footprints and their nets are shown, in folders that can be hidden.",
+   "reference": "README: Sandbox",
+   "in_pi_pcb": "no",
+   "note": ""
+  },
+  {
+   "id": "UT-F03",
+   "area": "editing",
+   "name": {
+    "en": "Layer per segment, automatic vias",
+    "fa": "لایه برای هر قطعه‌خط و ویای خودکار"
+   },
+   "what": "A via appears where neighbouring segments lie on different layers.",
+   "reference": "README: Lines",
+   "in_pi_pcb": "no",
+   "note": ""
+  },
+  {
+   "id": "UT-F04",
+   "area": "editing",
+   "name": {
+    "en": "Width and via classes",
+    "fa": "کلاس‌های عرض و ویا"
+   },
+   "what": "Named widths and via sizes, for example a neck-down under a BGA, set per net, segment or point.",
+   "reference": "README: Widths and via classes",
+   "in_pi_pcb": "partly",
+   "note": "The review compares widths and vias with the manufacturer and with KiCad net classes."
+  },
+  {
+   "id": "UT-F05",
+   "area": "tuning",
+   "name": {
+    "en": "Meanders",
+    "fa": "مئاندر برای هم‌طول‌سازی"
+   },
+   "what": "Amplitude, spacing, corner, bias and orientation per segment; the copper area is shown before it is used.",
+   "reference": "README: Length tuning",
+   "in_pi_pcb": "no",
+   "note": "KiCad's own tuning tool does this; Pi PCB reports which nets need it."
+  },
+  {
+   "id": "UT-F06",
+   "area": "tuning",
+   "name": {
+    "en": "Pair meanders and coupled runs",
+    "fa": "مئاندر زوج و بخش‌های جفت"
+   },
+   "what": "Two segments become a pair and share one meander; coupled runs are marked where the gap is within tolerance.",
+   "reference": "README: Diff pairs",
+   "in_pi_pcb": "partly",
+   "note": "Coupled share and mismatch are measured (SIG-01, SIG-02)."
+  },
+  {
+   "id": "UT-F07",
+   "area": "topology",
+   "name": {
+    "en": "Branches",
+    "fa": "انشعاب"
+   },
+   "what": "A termination tail shares the copper of its trunk up to a junction point, so it is counted once.",
+   "reference": "README: Branches",
+   "in_pi_pcb": "no",
+   "note": ""
+  },
+  {
+   "id": "UT-F08",
+   "area": "topology",
+   "name": {
+    "en": "Pin swaps",
+    "fa": "جابه‌جایی پایه‌ها"
+   },
+   "what": "Two pins of a part exchange nets in the session, then in the schematic labels and the board, with backups.",
+   "reference": "README: Pin swaps",
+   "in_pi_pcb": "partly",
+   "note": "Order inversions of a bus show where a swap would help; the swap itself stays with the designer."
+  },
+  {
+   "id": "UT-F09",
+   "area": "measuring",
+   "name": {
+    "en": "Crossing count by net class",
+    "fa": "شمارش تقاطع به تفکیک کلاس نت"
+   },
+   "what": "Crossings of the drawn lines in total and per pair of classes, before and after a change.",
+   "reference": "README: Pads and numbers",
+   "in_pi_pcb": "partly",
+   "note": "Crossings of the open connections and of the placement; not per class."
+  },
+  {
+   "id": "UT-F10",
+   "area": "checking",
+   "name": {
+    "en": "Pad clearance as KiCad computes it",
+    "fa": "حریم پد به روش KiCad"
+   },
+   "what": "The larger of the pad's and the line's clearance, with pad, footprint and net class overrides; custom rules are not read.",
+   "reference": "README: Sandbox",
+   "in_pi_pcb": "no",
+   "note": "KiCad's design rules check is used instead."
+  },
+  {
+   "id": "UT-F11",
+   "area": "assistant",
+   "name": {
+    "en": "Control channel for an assistant",
+    "fa": "کانال کنترل برای دستیار"
+   },
+   "what": "A local socket with a token; reading is always allowed, editing only while the user allows it, each edit is one undo step.",
+   "reference": "README: Control channel; DESIGN: Control channel v1",
+   "in_pi_pcb": "yes",
+   "note": "The same principles: 127.0.0.1 and a token for the page, stdio for agents, and changes to the board only on request."
+  },
+  {
+   "id": "UT-F12",
+   "area": "assistant",
+   "name": {
+    "en": "Work in the user's window",
+    "fa": "کار در پنجرهٔ کاربر"
+   },
+   "what": "The assistant sees the user's selection and shows what it did in the same window.",
+   "reference": "README: How to work with an AI assistant",
+   "in_pi_pcb": "yes",
+   "note": "Findings select their objects in KiCad and can be placed as DRC markers."
+  }
+ ],
+ "metrics": [
+  {
+   "id": "RM-01",
+   "group": "errors",
+   "name": {
+    "en": "Same-layer conflicts",
+    "fa": "برخورد روی یک لایه"
+   },
+   "definition": "Two segments of different nets cross on one layer.",
+   "use": "Must be zero.",
+   "in_pi_pcb": "KiCad DRC",
+   "where": "kicad-cli pcb drc through review --drc",
+   "literature": ""
+  },
+  {
+   "id": "RM-02",
+   "group": "errors",
+   "name": {
+    "en": "Clearance violations",
+    "fa": "نقض فاصله"
+   },
+   "definition": "Copper of different nets closer than the clearance, with real widths and via sizes.",
+   "use": "Must be zero.",
+   "in_pi_pcb": "KiCad DRC",
+   "where": "kicad-cli pcb drc; voltage spacing in PWR-04",
+   "literature": ""
+  },
+  {
+   "id": "RM-03",
+   "group": "errors",
+   "name": {
+    "en": "Length out of tolerance",
+    "fa": "طول خارج از تلرانس"
+   },
+   "definition": "Length spread of a matched group against its tolerance.",
+   "use": "Must be zero for matched groups.",
+   "in_pi_pcb": "yes",
+   "where": "metrics.buses (spread_mm); SIG-01 for pairs; limits in the profile",
+   "literature": ""
+  },
+  {
+   "id": "RM-04",
+   "group": "topology",
+   "name": {
+    "en": "Bus order inversions",
+    "fa": "وارونگی ترتیب باس"
+   },
+   "definition": "Kendall tau distance between the order in which a bus leaves one part and reaches the other.",
+   "use": "Zero means the bus can lie flat on one layer; the number falls with pin swaps or rotation.",
+   "in_pi_pcb": "yes",
+   "where": "metrics.buses (order_inversions)",
+   "literature": "Kendall tau distance"
+  },
+  {
+   "id": "RM-05",
+   "group": "topology",
+   "name": {
+    "en": "Bundle coherence",
+    "fa": "انسجام دستهٔ خطوط"
+   },
+   "definition": "Order and direction of a group's lines on sections along the way.",
+   "use": "Finds places where a bus mixes.",
+   "in_pi_pcb": "no",
+   "where": "",
+   "literature": ""
+  },
+  {
+   "id": "RM-06",
+   "group": "topology",
+   "name": {
+    "en": "Crossing density",
+    "fa": "چگالی تقاطع"
+   },
+   "definition": "Crossings per area.",
+   "use": "Shows where the knot is.",
+   "in_pi_pcb": "partly",
+   "where": "metrics.ratsnest (parts_with_most_crossings)",
+   "literature": "crossing number"
+  },
+  {
+   "id": "RM-07",
+   "group": "capacity",
+   "name": {
+    "en": "Cut load",
+    "fa": "بار روی خط برش"
+   },
+   "definition": "Nets that must pass a line between obstacles against the tracks that fit there per layer.",
+   "use": "Above 1 the routing cannot fit.",
+   "in_pi_pcb": "no",
+   "where": "",
+   "literature": "global routing overflow"
+  },
+  {
+   "id": "RM-08",
+   "group": "capacity",
+   "name": {
+    "en": "Congestion estimate",
+    "fa": "تخمین تراکم"
+   },
+   "definition": "Each net spreads its expected wire length over the bounding box of its pins; the sum is compared with the free area of a cell.",
+   "use": "Shows tight places before routing.",
+   "in_pi_pcb": "yes",
+   "where": "metrics.congestion",
+   "literature": "RUDY"
+  },
+  {
+   "id": "RM-09",
+   "group": "net",
+   "name": {
+    "en": "Detour ratio",
+    "fa": "نسبت دور زدن"
+   },
+   "definition": "Routed length divided by the shortest tree over the net's pads.",
+   "use": "High values point to a poor placement or route.",
+   "in_pi_pcb": "yes",
+   "where": "metrics.net_table (detour); RTE-02",
+   "literature": "minimum spanning tree"
+  },
+  {
+   "id": "RM-10",
+   "group": "net",
+   "name": {
+    "en": "Vias per net",
+    "fa": "تعداد ویا در هر نت"
+   },
+   "definition": "Vias and layer changes, and whether they are equal in a matched group.",
+   "use": "Each via adds delay and a discontinuity.",
+   "in_pi_pcb": "yes",
+   "where": "metrics.net_table (vias), metrics.buses (vias); RTE-03",
+   "literature": ""
+  },
+  {
+   "id": "RM-11",
+   "group": "net",
+   "name": {
+    "en": "Bends",
+    "fa": "شکست‌های مسیر"
+   },
+   "definition": "Corners, acute angles and short zigzags of a line.",
+   "use": "A restless line is hard to tune and inspect.",
+   "in_pi_pcb": "partly",
+   "where": "FAB-11 finds sharp angles",
+   "literature": ""
+  },
+  {
+   "id": "RM-12",
+   "group": "net",
+   "name": {
+    "en": "Tuning headroom",
+    "fa": "جای باقی‌مانده برای هم‌طول‌سازی"
+   },
+   "definition": "Missing length of a net against the longest of its group, and the free area beside it.",
+   "use": "Shows early that matching will not fit.",
+   "in_pi_pcb": "partly",
+   "where": "metrics.buses gives the missing length, not the free area",
+   "literature": ""
+  },
+  {
+   "id": "RM-13",
+   "group": "integrity",
+   "name": {
+    "en": "Crosstalk estimate",
+    "fa": "تخمین هم‌شنوایی"
+   },
+   "definition": "Parallel length of neighbouring nets on one layer weighted by the gap.",
+   "use": "Finds the worst aggressor of a net.",
+   "in_pi_pcb": "yes",
+   "where": "SIG-06",
+   "literature": ""
+  },
+  {
+   "id": "RM-14",
+   "group": "integrity",
+   "name": {
+    "en": "Pair coupling and mismatch",
+    "fa": "جفت‌شدگی و اختلاف طول زوج"
+   },
+   "definition": "Share of the length a pair runs coupled and the length difference inside it.",
+   "use": "Keeps the impedance and the skew.",
+   "in_pi_pcb": "yes",
+   "where": "SIG-01, SIG-02",
+   "literature": ""
+  },
+  {
+   "id": "RM-15",
+   "group": "integrity",
+   "name": {
+    "en": "Return path",
+    "fa": "مسیر برگشت"
+   },
+   "definition": "Layer change without a ground via nearby, or a track over a gap in its plane.",
+   "use": "Radiation and noise come from interrupted returns.",
+   "in_pi_pcb": "yes",
+   "where": "SIG-03, SIG-04",
+   "literature": ""
+  }
+ ]
+}

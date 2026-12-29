@@ -1,0 +1,22 @@
+{
+  "schema": "pi-pcb/profile/1",
+  "note": "60 V and mains next to their neighbours, and a USB pair whose halves differ by 6 mm.",
+  "fab": "jlcpcb-2layer",
+  "nets": {
+    "AC_L": {
+      "voltage": 230,
+      "mains": true
+    },
+    "AC_N": {
+      "voltage": 230,
+      "mains": true
+    }
+  },
+  "waivers": [
+    {
+      "check": "ASM-02",
+      "reason": "Hand-assembled prototype",
+      "approved_by": "example"
+    }
+  ]
+}

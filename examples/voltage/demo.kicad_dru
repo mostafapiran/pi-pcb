@@ -1,0 +1,35 @@
+(version 1)
+# Written by Pi PCB 0.1.0 for demo. Read before use; later rules win over earlier ones.
+
+# IPC-2221C table 6-1 for 60 V; not under the net class (0.2 mm)
+(rule "Pi PCB 60 V +60V outer"
+	(layer outer)
+	(condition "A.NetName == '+60V'")
+	(constraint clearance (min 0.3mm)))
+
+# IPC-2221C table 6-1 for 325 V peak; not under the net class (0.2 mm)
+(rule "Pi PCB 325 V AC_L outer"
+	(layer outer)
+	(condition "A.NetName == 'AC_L'")
+	(constraint clearance (min 1.6mm)))
+
+# IEC 60664-1, functional insulation only. Safety insulation follows the product standard and is larger
+(rule "Pi PCB creepage AC_L"
+	(condition "A.NetName == 'AC_L'")
+	(constraint creepage (min 1mm)))
+
+# IPC-2221C table 6-1 for 325 V peak; not under the net class (0.2 mm)
+(rule "Pi PCB 325 V AC_N outer"
+	(layer outer)
+	(condition "A.NetName == 'AC_N'")
+	(constraint clearance (min 1.6mm)))
+
+# IEC 60664-1, functional insulation only. Safety insulation follows the product standard and is larger
+(rule "Pi PCB creepage AC_N"
+	(condition "A.NetName == 'AC_N'")
+	(constraint creepage (min 1mm)))
+
+# 150 mil: Intel, High Speed USB Platform Design Guidelines; 50 mil: TI SPRAAR7
+(rule "Pi PCB skew USB_D"
+	(condition "A.inDiffPair('/USB_D')")
+	(constraint skew (max 3.81mm)))

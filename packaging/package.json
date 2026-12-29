@@ -1,0 +1,53 @@
+{
+  "about": "What the KiCad add-on says about itself. tools/build_package.py writes plugin.json and metadata.json from this file alone.",
+  "identifier": "com.github.mostafapiran.pi-pcb",
+  "name": "Pi PCB",
+  "description": "Design review of the open board: fabrication limits, power, signal integrity, EMC, assembly and routing, with links back into the editor.",
+  "description_full": "Pi PCB reviews the board open in the PCB editor and opens a report in the web browser. It compares tracks, vias, holes and spacing with the published limits of several board makers, sizes supply tracks and vias for the currents you declare (IPC-2152), checks spacing for declared voltages (IPC-2221C), and looks at decoupling, return paths of fast signals, differential pairs, crystals, connector protection, fiducials, thermal relief and routing quality. Every limit names its source.\n\nClicking a finding selects the items in KiCad. A second action adds the findings to KiCad's design rules checker as markers. The board is only read, never changed.\n\nThe report is available in English and Persian (Farsi). The same review runs from the command line and as an MCP server for AI agents. Results are screening results, not certification.",
+  "author": {
+    "name": "Mostafa Piran",
+    "contact": {
+      "web": "https://github.com/mostafapiran"
+    }
+  },
+  "license": "MIT",
+  "resources": {
+    "homepage": "https://github.com/mostafapiran/pi-pcb",
+    "issues": "https://github.com/mostafapiran/pi-pcb/issues"
+  },
+  "tags": [
+    "review",
+    "drc",
+    "dfm",
+    "ipc-api"
+  ],
+  "status": "testing",
+  "kicad_version": "10.0",
+  "download_url": "https://github.com/mostafapiran/pi-pcb/releases/download/v{version}/{archive}",
+  "requirements": [
+    "kicad-python>=0.7.1,<1"
+  ],
+  "actions": [
+    {
+      "identifier": "review",
+      "name": "Pi PCB review",
+      "description": "Review the open board and show the findings in the web browser",
+      "show-button": true,
+      "scopes": [
+        "pcb"
+      ],
+      "entrypoint": "review.py"
+    },
+    {
+      "identifier": "markers",
+      "name": "Pi PCB markers",
+      "description": "Review the open board and add the findings to the design rules checker",
+      "show-button": true,
+      "scopes": [
+        "pcb"
+      ],
+      "entrypoint": "markers.py",
+      "icon": "pi-pcb-markers"
+    }
+  ]
+}
