@@ -8,15 +8,15 @@
     }
   },
   "packages": {
-    "url": "https://raw.githubusercontent.com/mostafapiran/pi-pcb/main/pcm/packages.json?sha256=be466731e5d4aa802b2b28761e40f90eac62e907a1400f87e0163089c3a4bae0",
-    "sha256": "be466731e5d4aa802b2b28761e40f90eac62e907a1400f87e0163089c3a4bae0",
-    "update_timestamp": 1798551898,
-    "update_time_utc": "2026-12-29 13:44:58"
+    "url": "https://raw.githubusercontent.com/mostafapiran/pi-pcb/main/pcm/packages.json?sha256=0306b4f8889d15114956208ffbe73933d3bf1d46bcf487f9c250557d620edd5e",
+    "sha256": "0306b4f8889d15114956208ffbe73933d3bf1d46bcf487f9c250557d620edd5e",
+    "update_timestamp": 1798564965,
+    "update_time_utc": "2026-12-29 17:22:45"
   },
   "resources": {
-    "url": "https://raw.githubusercontent.com/mostafapiran/pi-pcb/main/pcm/resources.zip?sha256=df96680e13f878fdaaf0fa69301cf63a058da59c9aaff7b5fdf5e7330654b2c9",
-    "sha256": "df96680e13f878fdaaf0fa69301cf63a058da59c9aaff7b5fdf5e7330654b2c9",
-    "update_timestamp": 1798551898,
-    "update_time_utc": "2026-12-29 13:44:58"
+    "url": "https://raw.githubusercontent.com/mostafapiran/pi-pcb/main/pcm/resources.zip?sha256=91f52e190a9b87ce50f72df78438642fac0b61c40f5df99bd059f2a902fba5f1",
+    "sha256": "91f52e190a9b87ce50f72df78438642fac0b61c40f5df99bd059f2a902fba5f1",
+    "update_timestamp": 1798564965,
+    "update_time_utc": "2026-12-29 17:22:45"
   }
 }

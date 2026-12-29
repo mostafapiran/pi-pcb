@@ -34,6 +34,16 @@
           "download_sha256": "5130b8ab9fbb5a985b264c0a99e0b241c0ffb90859b050144cc621620d8e25e7",
           "download_size": 158639,
           "install_size": 449534
+        },
+        {
+          "version": "0.2.0",
+          "status": "testing",
+          "kicad_version": "10.0",
+          "runtime": "ipc",
+          "download_url": "https://github.com/mostafapiran/pi-pcb/releases/download/v0.2.0/pi-pcb-0.2.0-kicad.zip",
+          "download_sha256": "22a9708aa2cfefb11c295a24c624e4cca3658afecaebb7a0f798fa07bb27d430",
+          "download_size": 631846,
+          "install_size": 624318
         }
       ]
     }
