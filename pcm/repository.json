@@ -1,0 +1,22 @@
+{
+  "$schema": "https://go.kicad.org/pcm/schemas/v1#/definitions/Repository",
+  "name": "Pi PCB repository",
+  "maintainer": {
+    "name": "Mostafa Piran",
+    "contact": {
+      "web": "https://github.com/mostafapiran"
+    }
+  },
+  "packages": {
+    "url": "https://raw.githubusercontent.com/mostafapiran/pi-pcb/main/pcm/packages.json?sha256=be466731e5d4aa802b2b28761e40f90eac62e907a1400f87e0163089c3a4bae0",
+    "sha256": "be466731e5d4aa802b2b28761e40f90eac62e907a1400f87e0163089c3a4bae0",
+    "update_timestamp": 1798551898,
+    "update_time_utc": "2026-12-29 13:44:58"
+  },
+  "resources": {
+    "url": "https://raw.githubusercontent.com/mostafapiran/pi-pcb/main/pcm/resources.zip?sha256=df96680e13f878fdaaf0fa69301cf63a058da59c9aaff7b5fdf5e7330654b2c9",
+    "sha256": "df96680e13f878fdaaf0fa69301cf63a058da59c9aaff7b5fdf5e7330654b2c9",
+    "update_timestamp": 1798551898,
+    "update_time_utc": "2026-12-29 13:44:58"
+  }
+}

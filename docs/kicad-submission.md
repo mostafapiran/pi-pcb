@@ -39,3 +39,17 @@ needs are written by `tools/build_package.py --release`.
 Raise `__version__` in `src/pi_pcb/__init__.py`, build with `--release`, publish the GitHub release, and
 add the new entry of `versions` from `dist/pi-pcb-<version>-metadata.json` to the same
 `packages/<identifier>/metadata.json` in a new merge request.
+Then run `tools/build_repository.py --verify` and push `pcm/`, so that Pi PCB's own repository offers
+the update too.
+
+## Pi PCB's own repository
+
+Where gitlab.com cannot be reached (it refuses connections from countries under US export controls),
+KiCad can still install and update Pi PCB from a repository of its own, served from GitHub and added
+once under **Plugin and Content Manager > Manage…**:
+`https://raw.githubusercontent.com/mostafapiran/pi-pcb/main/pcm/repository.json`.
+
+`tools/build_repository.py --verify` writes `pcm/repository.json`, `pcm/packages.json` and
+`pcm/resources.zip` from `dist/pi-pcb-<version>-metadata.json`, keeps the versions published before,
+checks the files against KiCad's schemas and downloads every version to compare it with its SHA-256
+and size. Run it once the archive is attached to the GitHub release, then commit and push `pcm/`.

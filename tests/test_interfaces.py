@@ -263,6 +263,53 @@ class Package(unittest.TestCase):
         self.assertEqual(self.build.quoted_sentences(self.files), {})
 
 
+class Repository(unittest.TestCase):
+    """Pi PCB's own repository for the Plugin and Content Manager (tools/build_repository.py)."""
+
+    def setUp(self):
+        import build_package
+        import build_repository
+        self.tool = build_repository
+        settings = build_package.config()
+        self.base_url = settings["pcm_repository_url"]
+        self.maintainer = {"name": settings["author"]["name"], "contact": settings["author"]["contact"]}
+        self.icon = (ROOT / "packaging" / "icon.png").read_bytes()
+        self.metadata = build_package.package_metadata(settings, "0.1.1")
+
+    def release(self, number, archive=b"archive"):
+        metadata = json.loads(json.dumps(self.metadata))
+        metadata["versions"][0].update(version=number, download_url=f"https://example.invalid/pi-pcb-{number}-kicad.zip",
+                                       download_sha256=self.tool.sha256(archive), download_size=len(archive), install_size=10)
+        return metadata
+
+    def build(self, folder, number, now, archive=b"archive"):
+        return self.tool.build(self.release(number, archive), self.icon, folder, self.base_url, self.maintainer, now=now)
+
+    def test_files_agree_with_each_other_and_with_kicads_schemas(self):
+        with Folder() as folder:
+            repository = self.build(folder, "0.1.1", now=1798550000)
+            self.assertEqual(self.tool.problems(folder), [])
+            digest = self.tool.sha256((folder / "packages.json").read_bytes())
+            self.assertEqual(repository["packages"]["url"], f"{self.base_url}packages.json?sha256={digest}")
+            self.assertRegex(repository["resources"]["update_time_utc"], r"^2026-12-29 \d\d:\d\d:\d\d$")
+
+    def test_versions_add_up_and_the_time_moves_only_with_a_change(self):
+        with Folder() as folder:
+            self.build(folder, "0.1.1", now=1000)
+            again = self.build(folder, "0.1.1", now=2000)
+            self.assertEqual(again["packages"]["update_timestamp"], 1000)
+            later = self.build(folder, "0.2.0", now=3000, archive=b"another archive")
+            self.assertEqual((later["packages"]["update_timestamp"], later["resources"]["update_timestamp"]), (3000, 1000))
+            package = json.loads((folder / "packages.json").read_text(encoding="utf-8"))["packages"][0]
+            self.assertEqual([entry["version"] for entry in package["versions"]], ["0.1.1", "0.2.0"])
+
+    def test_a_file_that_changed_afterwards_is_found(self):
+        with Folder() as folder:
+            self.build(folder, "0.1.1", now=1000)
+            (folder / "packages.json").write_bytes(b'{"packages": []}\n')
+            self.assertTrue(any("SHA-256" in line for line in self.tool.problems(folder)))
+
+
 class KiCadMarkers(unittest.TestCase):
     """What the design rules window shows; found by running the plugin in KiCad 10.0.8."""
 

@@ -56,7 +56,11 @@ A waiver needs a reason; it can name objects and an end date.
 KiCad 10.0 or later.
 
 1. **Preferences > Preferences > Plugins:** switch on *Enable KiCad API*.
-2. **Plugin and Content Manager > Install from File…** and choose `pi-pcb-0.1.1-kicad.zip` from the
+2. Install from Pi PCB's repository, after which KiCad offers new versions as updates:
+   **Plugin and Content Manager > Manage…**, add
+   `https://raw.githubusercontent.com/mostafapiran/pi-pcb/main/pcm/repository.json`, choose
+   **Pi PCB repository** at the top, select Pi PCB, **Install**, then **Apply Pending Changes**.
+   Or install a file: **Install from File…** and choose `pi-pcb-0.1.1-kicad.zip` from the
    [releases page](https://github.com/mostafapiran/pi-pcb/releases) (or build it with
    `tools/build_package.py`, see [Development](#development)).
 3. KiCad makes a Python environment for the plugin and installs `kicad-python` into it; this needs

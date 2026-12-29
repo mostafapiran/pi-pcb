@@ -31,8 +31,12 @@ ECSS-Q-ST-70-12C)، تغذیه و توان (جریان ترک و ویا روی �
 KiCad نسخهٔ ۱۰ یا بالاتر:
 
 1. در Preferences > Preferences > Plugins گزینهٔ Enable KiCad API را روشن کنید.
-2. فایل `pi-pcb-0.1.1-kicad.zip` را از [صفحهٔ انتشارها](https://github.com/mostafapiran/pi-pcb/releases)
-   بگیرید، در Plugin and Content Manager دکمهٔ Install from File را بزنید و همین فایل را انتخاب کنید.
+2. نصب از مخزن Pi PCB (از آن به بعد KiCad نسخه‌های تازه را به‌صورت به‌روزرسانی پیشنهاد می‌کند): در
+   Plugin and Content Manager دکمهٔ Manage… را بزنید، نشانی
+   `https://raw.githubusercontent.com/mostafapiran/pi-pcb/main/pcm/repository.json` را اضافه کنید، بالای
+   پنجره Pi PCB repository را انتخاب کنید، Pi PCB را برگزینید و Install و بعد Apply Pending Changes را بزنید.
+   یا نصب از فایل: `pi-pcb-0.1.1-kicad.zip` را از [صفحهٔ انتشارها](https://github.com/mostafapiran/pi-pcb/releases)
+   بگیرید، دکمهٔ Install from File را بزنید و همین فایل را انتخاب کنید.
 3. KiCad برای افزونه یک محیط پایتون می‌سازد و `kicad-python` را نصب می‌کند (یک بار به اینترنت نیاز دارد).
    بعد دو دکمه در نوار ابزار بالای ویرایشگر PCB ظاهر می‌شود: Pi PCB review (نماد π) و Pi PCB markers
    (نماد π با نشان قرمز).

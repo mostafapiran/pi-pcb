@@ -1,0 +1,41 @@
+{
+  "packages": [
+    {
+      "$schema": "https://go.kicad.org/pcm/schemas/v2",
+      "name": "Pi PCB",
+      "description": "This plugin is meant to improve the design and routing process and to interact with agents.",
+      "description_full": "This plugin is meant to improve the design and routing process and to interact with agents.",
+      "identifier": "com.github.mostafapiran.pi-pcb",
+      "type": "plugin",
+      "author": {
+        "name": "Mostafa Piran",
+        "contact": {
+          "web": "https://github.com/mostafapiran"
+        }
+      },
+      "license": "MIT",
+      "resources": {
+        "homepage": "https://github.com/mostafapiran/pi-pcb",
+        "issues": "https://github.com/mostafapiran/pi-pcb/issues"
+      },
+      "tags": [
+        "review",
+        "drc",
+        "dfm",
+        "ipc-api"
+      ],
+      "versions": [
+        {
+          "version": "0.1.1",
+          "status": "testing",
+          "kicad_version": "10.0",
+          "runtime": "ipc",
+          "download_url": "https://github.com/mostafapiran/pi-pcb/releases/download/v0.1.1/pi-pcb-0.1.1-kicad.zip",
+          "download_sha256": "5130b8ab9fbb5a985b264c0a99e0b241c0ffb90859b050144cc621620d8e25e7",
+          "download_size": 158639,
+          "install_size": 449534
+        }
+      ]
+    }
+  ]
+}
