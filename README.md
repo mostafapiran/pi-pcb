@@ -183,8 +183,8 @@ IPC-2152, IPC-4761 and IEC 60950-1 are referenced although no longer maintained 
   for KiCad's repository with that repository's own validator.
 - In KiCad 10.0.8 on Windows: KiCad built the plugin's environment from requirements.txt
   (`kicad-python` 0.9.3) and showed both buttons. On a demo board with 94 footprints and 1293 track
-  segments the review read the open board, unsaved changes included, in under a second; *Select in
-  KiCad* selected and framed the three tracks of a finding; both ways of adding markers reached the
+  segments the review read the open board, unsaved changes included, in about a second; *Select in
+  KiCad* selected and framed the tracks of a finding; both ways of adding markers reached the
   design rules checker.
 
 **Not yet tested:** KiCad 9, the KiCad plugin on Linux and macOS, installation from KiCad's official

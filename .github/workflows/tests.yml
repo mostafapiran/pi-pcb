@@ -32,7 +32,18 @@ jobs:
       - name: KiCad's schemas
         run: python tools/schema_check.py --download build/schemas
       - name: Tests
-        run: python -m unittest discover -s tests -v
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee tests.log
+      - name: Show what failed beside the commit
+        if: failure()
+        shell: python
+        run: |
+          import pathlib, re
+          log = pathlib.Path("tests.log")
+          for part in re.split(r"^={70}$", log.read_text(encoding="utf-8", errors="replace") if log.exists() else "", flags=re.M)[1:]:
+              print("::error::" + part.strip()[-3000:].replace("%", "%25").replace("\r", "").replace("\n", "%0A"))
       - name: Package
         run: python tools/build_package.py --release
       - name: Examples are up to date
